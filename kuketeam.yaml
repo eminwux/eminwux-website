@@ -1,10 +1,21 @@
-apiVersion: kuketeams.io/v1
-kind: ProjectTeam
+apiVersion: v1beta1
+kind: Team
 metadata: { name: eminwux }
 spec:
-  source: { repo: github.com/eminwux/agents, branch: main }
-  defaults: { harnesses: [codex] }
+  # The project is this repository.
+  projectSource: { url: github.com/eminwux/eminwux-website, branch: main }
+  sources:
+    - name: agents
+      url: github.com/eminwux/agents
+      branch: main
+      clonePath: /home/user/agents
+    # Harness definitions, contexts and image catalogs live in the kukeon repo.
+    - name: kukeon
+      url: github.com/eminwux/kukeon
+      branch: main
   roles:
-    - { ref: dev, needs: { image: [node] } }
-    - { ref: pm }
-    - { ref: pr-reviewer }
+    - { name: dev, source: agents, path: dev, needs: { image: [node] } }
+    - { name: pm, source: agents, path: pm }
+    - { name: rev, source: agents, path: rev }
+  harnesses:
+    - { name: codex, source: kukeon, path: team/harnesses/codex }
