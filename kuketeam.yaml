@@ -7,4 +7,4 @@ spec:
   roles:
     - { ref: dev, needs: { image: [node] } }
     - { ref: pm }
-    - { ref: pr-reviewer }
+    - { ref: rev }
