@@ -32,8 +32,20 @@ export const en = {
       ytViews: "YouTube views",
       ossProjects: "active OSS projects"
     },
+    featuredVideos: "featured videos · yt-dlp @eminwux --top",
+    viewAllVideos: "View all videos",
+    openSource: "open source · ls -la ~/oss",
+    viewAllProjects: "View all projects",
+    techStack: "tech stack · ls ~/stack",
     sides: {
       eminwux: "Both, under one handle."
+    },
+    community: {
+      heading: "community · connect discord",
+      title: "Build, learn, and share with us",
+      desc: "Bring your questions, ideas, and projects — professional, academic, or just for fun. Everyone is welcome, whatever their background or experience level.",
+      join: "Join the Discord",
+      learnMore: "Explore the community"
     },
     cta: {
       title: "Let's collaborate",
@@ -171,8 +183,20 @@ export const es = {
       ytViews: "vistas en YouTube",
       ossProjects: "proyectos OSS activos"
     },
+    featuredVideos: "videos destacados · yt-dlp @eminwux --top",
+    viewAllVideos: "Ver todos los videos",
+    openSource: "código abierto · ls -la ~/oss",
+    viewAllProjects: "Ver todos los proyectos",
+    techStack: "stack tecnológico · ls ~/stack",
     sides: {
       eminwux: "Los dos, bajo un mismo nombre."
+    },
+    community: {
+      heading: "comunidad · connect discord",
+      title: "Construye, aprende y comparte con nosotros",
+      desc: "Trae tus preguntas, ideas y proyectos, ya sean profesionales, académicos o por afición. Todas las personas son bienvenidas, sin importar su trayectoria o nivel de experiencia.",
+      join: "Únete al Discord",
+      learnMore: "Conoce la comunidad"
     },
     cta: {
       title: "Colaboremos",
