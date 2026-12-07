@@ -109,7 +109,7 @@ const FINAL = {
   chars: [..."eminwux"].map((ch, i) => ({ id: `f.${i}`, ch, tone: "accent" })),
   caret: 7,
   look: "block",
-  note: "aka",
+  note: null,
   merged: true,
   collapsing: false,
   flip: 0
@@ -164,7 +164,7 @@ function applyTick(state, tick) {
     case "merge":
       return { ...state, merged: true, caret: state.chars.length, look: "block" };
     case "final":
-      return { ...state, mode: "final", note: "aka" };
+      return { ...state, mode: "final", note: null };
     default:
       return state;
   }
@@ -332,9 +332,6 @@ const IdentityTerminal = () => {
 
             <div className="identity-note">
               {state.note === "irc" && <># {t("hero.ircComment")}</>}
-              {state.note === "aka" && (
-                <># {PROFILE.name} · {t("hero.aka")} <span className="identity-nick">{PROFILE.nick}</span></>
-              )}
             </div>
 
             <div className="identity-tagline">

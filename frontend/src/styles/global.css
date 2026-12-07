@@ -344,7 +344,6 @@ html, body {
 .identity[data-mode="playing"] .identity-cmd-caret { animation: none; }
 
 .identity-note { min-height: 1.7em; color: var(--fg-dim); }
-.identity-nick { color: var(--magenta); }
 
 .identity-tagline {
   margin-top: clamp(14px, 3vh, 30px);
@@ -410,16 +409,7 @@ html.js.intro-pending .identity-stage {
   line-height: 1.1;
   color: var(--fg);
 }
-.side-token.t-inwx { color: var(--magenta); }
 .side-token.t-accent { color: var(--accent); }
-.side-sub {
-  margin: 12px 0 0;
-  max-width: 48ch;
-  color: var(--fg-dim);
-  font-family: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 14px;
-  line-height: 1.65;
-}
 .side-block { margin-top: 44px; }
 .side-block > .section-h { margin-bottom: 20px; font-weight: 400; }
 .side-prose {
@@ -536,7 +526,6 @@ html.js.intro-pending .identity-stage {
   /* The merge: one column, centred on the axis the pipe ran down. */
   .merged > * { margin-left: auto; margin-right: auto; }
   .merged .side-head { text-align: center; }
-  .merged .side-sub { margin-left: auto; margin-right: auto; }
 }
 
 @media (max-width: 640px) {

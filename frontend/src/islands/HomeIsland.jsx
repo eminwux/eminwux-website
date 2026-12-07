@@ -27,8 +27,7 @@ const HomeBody = () => {
         <IdentityTerminal />
 
         <div className="container-x sides">
-          <section className="side" data-testid={HOME.sideEmiliano} aria-labelledby="side-emiliano">
-            <SideHeader id="side-emiliano" token={PROFILE.name.split(" ")[0]} tone="fg" subtitle={t('home.sides.emiliano')} />
+          <section className="side" data-testid={HOME.sideEmiliano}>
             <AboutSnippet />
             <div className="side-block">
               <h3 className="section-h">
@@ -47,8 +46,7 @@ const HomeBody = () => {
 
           <div className="sides-pipe" aria-hidden="true">|</div>
 
-          <section className="side" data-testid={HOME.sideInwx} aria-labelledby="side-inwx">
-            <SideHeader id="side-inwx" token={PROFILE.nick} tone="inwx" subtitle={t('home.sides.inwx')} />
+          <section className="side" data-testid={HOME.sideInwx}>
             <div className="side-block">
               <h3 className="section-h">
                 <span aria-hidden="true" style={{ color: "var(--accent)" }}>$</span>
@@ -69,7 +67,7 @@ const HomeBody = () => {
         </div>
 
         <section className="container-x merged" data-testid={HOME.sideEminwux} aria-labelledby="side-eminwux">
-          <SideHeader id="side-eminwux" token={PROFILE.handle} tone="accent" subtitle={t('home.sides.eminwux')} />
+          <SideHeader id="side-eminwux" token={PROFILE.handle} tone="accent" />
           <Neofetch />
           <CTA />
         </section>
