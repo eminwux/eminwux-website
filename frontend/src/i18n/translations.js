@@ -15,7 +15,11 @@ export const en = {
     online: "online",
     openToCollabs: "open to collabs",
     role: "Computer Engineer · Containers · GNU/Linux",
-    tagline: "Building agent-native infrastructure & Terminal-as-Code tooling."
+    tagline: "Building agent-native infrastructure & Terminal-as-Code tooling.",
+    ircComment: "2003 · unirc.ar · /nick inwx",
+    aka: "a.k.a.",
+    skip: "skip",
+    replay: "replay"
   },
   bio: [
     "I'm a computer engineer who loves the parts of computing most people abstract away — containers, cgroups, namespaces, terminals, shells, and the long, weird history of Unix.",
@@ -160,7 +164,11 @@ export const es = {
     online: "en línea",
     openToCollabs: "abierto a colaborar",
     role: "Ingeniero Informático · Contenedores · GNU/Linux",
-    tagline: "Construyendo infraestructura agent-native y tooling Terminal-as-Code."
+    tagline: "Construyendo infraestructura agent-native y tooling Terminal-as-Code.",
+    ircComment: "2003 · unirc.ar · /nick inwx",
+    aka: "alias",
+    skip: "saltar",
+    replay: "repetir"
   },
   bio: [
     "Soy ingeniero informático y me apasionan las partes de la computación que la mayoría abstrae — contenedores, cgroups, namespaces, terminales, shells y la larga y extraña historia de Unix.",

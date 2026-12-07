@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import Nav from "../components/Nav";
-import Hero from "../components/Hero";
+import IdentityTerminal from "../components/IdentityTerminal";
 import { LanguageProvider, useLanguage } from "../i18n/LanguageContext";
 import { Terminal, Youtube, Mail, ArrowRight, Play, ExternalLink, Github, Award, Briefcase, GraduationCap, TrendingUp, MessagesSquare, Users } from "lucide-react";
 import { VIDEOS, PROJECTS, STACK, SOCIAL, COMMUNITY } from "../data/site";
@@ -251,7 +251,7 @@ const HomeBody = () => {
     <>
       <Nav />
       <main>
-        <Hero />
+        <IdentityTerminal />
         <section className="container-x" style={{ paddingTop: 32 }}>
           <StatsBar />
         </section>

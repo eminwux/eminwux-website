@@ -148,6 +148,18 @@ html, body {
   outline-offset: 3px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .card-term {
   background: var(--bg-soft);
   border: 1px solid var(--border-soft);
@@ -185,24 +197,6 @@ html, body {
   margin-bottom: 28px;
 }
 .section-h::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-
-.brand-title {
-  font-family: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
-  font-weight: 800;
-  font-size: clamp(40px, 14vw, 132px);
-  line-height: 0.95;
-  letter-spacing: clamp(0.04em, 0.8vw, 0.12em);
-  color: var(--accent);
-  text-shadow: 0 0 18px var(--accent-glow), 0 0 2px var(--accent-glow);
-  margin: 0;
-  padding: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: clip;
-  font-variant-ligatures: none;
-  font-feature-settings: "liga" 0, "calt" 0;
-  text-transform: uppercase;
-}
 
 .tag {
   display: inline-block;
@@ -257,6 +251,146 @@ html, body {
   50% { text-shadow: 0 0 18px var(--accent), 0 0 32px var(--accent-glow); }
 }
 .glow-text { color: var(--accent); animation: pulseGlow 3.5s ease-in-out infinite; }
+
+
+/* Identity terminal — the home hero.
+   Emiliano Spinella → Emiliano | inwx → eminwux, told in one terminal. */
+.identity {
+  --nav-h: 58px;
+  display: flex;
+  flex-direction: column;
+  min-height: min(calc(100vh - var(--nav-h)), 860px);
+  min-height: min(calc(100svh - var(--nav-h)), 860px);
+  padding-top: clamp(16px, 3.5vh, 36px);
+  padding-bottom: clamp(20px, 4.5vh, 48px);
+}
+.identity-term { flex: 1; display: flex; flex-direction: column; }
+.identity:not([data-mode="final"]) .identity-term { cursor: pointer; }
+.identity-win { flex: 1; display: flex; flex-direction: column; }
+.identity-win .win-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 3vw, 36px);
+}
+.identity-stage { flex: 1; container-type: inline-size; }
+
+/* The name line. Its widest frame is `Emiliano Spinella` plus the caret:
+   18 cells of 0.6em, so 9cqi keeps the story inside the terminal at any
+   width. The handle is 7 cells and can take 20cqi, which on a phone is
+   more than twice the size. The line box is as tall as the handle from the
+   start, so nothing below moves when the letters grow. */
+.identity-name {
+  --story-size: clamp(20px, 6.6vw, 104px);
+  --handle-size: clamp(20px, 14.5vw, 104px);
+  position: relative;
+  margin: clamp(8px, 1.6vh, 18px) 0 clamp(4px, 1vh, 10px);
+  height: calc(var(--handle-size) * 1.15);
+  font-size: var(--story-size);
+  font-weight: 800;
+  line-height: calc(var(--handle-size) * 1.15);
+  white-space: nowrap;
+  transition: font-size 0.5s cubic-bezier(.22, .8, .24, 1);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  color: var(--fg);
+}
+@supports (width: 1cqi) {
+  .identity-name {
+    --story-size: clamp(20px, 9cqi, 104px);
+    --handle-size: clamp(20px, 20cqi, 104px);
+  }
+}
+.identity-name.is-merged { font-size: var(--handle-size); }
+.identity-char {
+  display: inline-block;
+  white-space: pre;
+  transition: color 0.48s ease;
+}
+.identity-char.t-pipe { color: var(--fg-mute); }
+.identity-char.t-inwx { color: var(--magenta); }
+.identity-char.t-accent { color: var(--accent); }
+.identity-name.is-merged .identity-char { color: var(--accent); }
+
+/* FLIP: while the line is collapsing, the surviving letters slide from
+   their old offsets and the pipe fades where it stood. */
+.identity-name.is-flipping .identity-char {
+  transition: transform 0.56s cubic-bezier(.22, .8, .24, 1), opacity 0.3s ease, color 0.48s ease;
+}
+.identity-char.is-leaving { position: absolute; top: 0; opacity: 0; }
+
+/* A block cursor that sits on the next cell without taking one, so the
+   letters never shift when it moves; a bar when it is inserting mid-word. */
+.identity-caret {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 1em;
+  vertical-align: -0.14em;
+}
+.identity-caret::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0.05em;
+  width: 0.5em;
+  height: 100%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.identity-caret.is-bar::after { left: -0.04em; width: 0.08em; }
+.identity-caret.is-hidden::after { opacity: 0; }
+.identity[data-mode="final"] .identity-caret::after { animation: blink 1s steps(1) infinite; }
+.identity[data-mode="playing"] .identity-cmd-caret { animation: none; }
+
+.identity-note { min-height: 1.7em; color: var(--fg-dim); }
+.identity-nick { color: var(--magenta); }
+
+.identity-tagline {
+  margin-top: clamp(14px, 3vh, 30px);
+  opacity: 0;
+  transition: opacity 0.5s ease 0.1s;
+}
+.identity[data-mode="final"] .identity-tagline { opacity: 1; }
+
+.identity-controls {
+  margin-top: 16px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-soft);
+}
+.identity-btn {
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg-dim);
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  padding: 10px 2px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.identity-btn:hover { color: var(--accent); }
+.identity-btn-hint { margin-left: 6px; }
+
+/* A first-time visitor gets the animation, so the server-rendered final
+   frame stays hidden until the island takes over. If the script never
+   arrives, it shows itself. */
+@keyframes identityReveal { to { visibility: visible; } }
+html.js.intro-pending .identity-stage {
+  visibility: hidden;
+  animation: identityReveal 0s linear 4s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity-name,
+  .identity-char,
+  .identity-name.is-flipping .identity-char,
+  .identity-tagline,
+  .identity-btn,
+  .identity-btn-hint { transition: none; }
+  .identity[data-mode="final"] .identity-caret::after,
+  .identity-name.glow-text { animation: none; }
+}
 
 @media (max-width: 640px) {
   .win-body { padding: 16px; font-size: 13px; }

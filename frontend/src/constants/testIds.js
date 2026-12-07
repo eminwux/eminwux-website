@@ -1,6 +1,9 @@
 export const HOME = {
   emergentLink: "emergent-link",
   hero: "hero-section",
+  identityTerminal: "identity-terminal",
+  identitySkip: "identity-skip",
+  identityReplay: "identity-replay",
   about: "about-section",
   projects: "projects-section",
   youtube: "youtube-section",
