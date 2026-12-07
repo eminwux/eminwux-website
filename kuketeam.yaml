@@ -1,10 +1,44 @@
-apiVersion: kuketeams.io/v1
-kind: ProjectTeam
+apiVersion: v1beta1
+kind: Team
 metadata: { name: eminwux }
 spec:
-  source: { repo: github.com/eminwux/agents, branch: main }
-  defaults: { harnesses: [codex] }
+  # The project is this repository, stored as the Source named like the team,
+  # eminwux.
+  projectSource: { url: github.com/eminwux/eminwux-website, branch: main }
+  sources:
+    # agents is private, so it is fetched over SSH.
+    - name: agents
+      url: git@github.com:eminwux/agents
+      branch: main
+      clonePath: /home/user/agents
   roles:
-    - { ref: dev, needs: { image: [node] } }
-    - { ref: pm }
-    - { ref: pr-reviewer }
+    # Every team apply creates the declared cells that do not exist yet, from
+    # the role's claude Config, and leaves existing ones as they are.
+    - name: dev
+      source: agents
+      path: dev
+      needs: { image: [node] }
+      cells:
+        - { name: eminwux-dev-0, harness: claude }
+        - { name: eminwux-dev-1, harness: claude }
+        - { name: eminwux-dev-2, harness: claude }
+    - name: pm
+      source: agents
+      path: pm
+      cells:
+        - { name: eminwux-pm-0, harness: claude }
+        - { name: eminwux-pm-1, harness: claude }
+        - { name: eminwux-pm-2, harness: claude }
+    - name: rev
+      source: agents
+      path: rev
+      cells:
+        - { name: eminwux-rev-0, harness: claude }
+        - { name: eminwux-rev-1, harness: claude }
+        - { name: eminwux-rev-2, harness: claude }
+    - name: pipeline
+      source: agents
+      path: pipeline
+      harness: script
+      tasks: [{ name: tick, suspend: true }]
+  harnesses: [claude, codex, script]
