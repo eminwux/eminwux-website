@@ -6,7 +6,6 @@ import { useLanguage } from "../i18n/LanguageContext";
 
 const SEEN_KEY = "eminwux-intro-seen";
 const CONSENT_DIALOG_ID = "cookie-consent-dialog";
-const NICK = "inwx";
 
 // ── The story, as data ───────────────────────────────────────────────
 // Each step belongs to a `frame` (1–8). When the last step of a frame has
@@ -25,7 +24,7 @@ const TIMELINE = [
   { frame: 4, kind: "pause", ms: 160 },
   { frame: 4, kind: "append", note: "irc", per: 85, parts: [
     { text: "| ", tone: "pipe" },
-    { text: NICK, tone: "inwx" }
+    { text: PROFILE.nick, tone: "inwx" }
   ] },
   // 5 · Emiliano shrinks to Em
   { frame: 5, kind: "pause", ms: 760 },
@@ -334,7 +333,7 @@ const IdentityTerminal = () => {
             <div className="identity-note">
               {state.note === "irc" && <># {t("hero.ircComment")}</>}
               {state.note === "aka" && (
-                <># {PROFILE.name} · {t("hero.aka")} <span className="identity-nick">{NICK}</span></>
+                <># {PROFILE.name} · {t("hero.aka")} <span className="identity-nick">{PROFILE.nick}</span></>
               )}
             </div>
 

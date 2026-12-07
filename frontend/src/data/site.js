@@ -3,6 +3,7 @@
 export const PROFILE = {
   name: "Emiliano Spinella",
   handle: "eminwux",
+  nick: "inwx",
   role: "Computer Engineer · Containers · GNU/Linux",
   location: "Netherlands",
   tagline: "Building agent-native infrastructure & Terminal-as-Code tooling.",
