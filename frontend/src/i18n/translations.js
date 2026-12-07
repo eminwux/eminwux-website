@@ -17,7 +17,6 @@ export const en = {
     role: "Computer Engineer · Containers · GNU/Linux",
     tagline: "Building agent-native infrastructure & Terminal-as-Code tooling.",
     ircComment: "2003 · unirc.ar · /nick inwx",
-    aka: "a.k.a.",
     skip: "skip",
     replay: "replay"
   },
@@ -33,22 +32,8 @@ export const en = {
       ytViews: "YouTube views",
       ossProjects: "active OSS projects"
     },
-    featuredVideos: "featured videos · yt-dlp @eminwux --top",
-    viewAllVideos: "View all videos",
-    openSource: "open source · ls -la ~/oss",
-    viewAllProjects: "View all projects",
-    techStack: "tech stack · ls ~/stack",
     sides: {
-      emiliano: "The storyteller. Videos, Unix history and a community to talk it over.",
-      inwx: "The builder. An IRC nick from 2003 that now ships open-source infrastructure.",
       eminwux: "Both, under one handle."
-    },
-    community: {
-      heading: "community · connect discord",
-      title: "Build, learn, and share with us",
-      desc: "Bring your questions, ideas, and projects — professional, academic, or just for fun. Everyone is welcome, whatever their background or experience level.",
-      join: "Join the Discord",
-      learnMore: "Explore the community"
     },
     cta: {
       title: "Let's collaborate",
@@ -171,7 +156,6 @@ export const es = {
     role: "Ingeniero Informático · Contenedores · GNU/Linux",
     tagline: "Construyendo infraestructura agent-native y tooling Terminal-as-Code.",
     ircComment: "2003 · unirc.ar · /nick inwx",
-    aka: "alias",
     skip: "saltar",
     replay: "repetir"
   },
@@ -187,22 +171,8 @@ export const es = {
       ytViews: "vistas en YouTube",
       ossProjects: "proyectos OSS activos"
     },
-    featuredVideos: "videos destacados · yt-dlp @eminwux --top",
-    viewAllVideos: "Ver todos los videos",
-    openSource: "código abierto · ls -la ~/oss",
-    viewAllProjects: "Ver todos los proyectos",
-    techStack: "stack tecnológico · ls ~/stack",
     sides: {
-      emiliano: "El narrador. Videos, historia de Unix y una comunidad para conversarla.",
-      inwx: "El constructor. Un nick de IRC de 2003 que hoy publica infraestructura open source.",
       eminwux: "Los dos, bajo un mismo nombre."
-    },
-    community: {
-      heading: "comunidad · connect discord",
-      title: "Construye, aprende y comparte con nosotros",
-      desc: "Trae tus preguntas, ideas y proyectos, ya sean profesionales, académicos o por afición. Todas las personas son bienvenidas, sin importar su trayectoria o nivel de experiencia.",
-      join: "Únete al Discord",
-      learnMore: "Conoce la comunidad"
     },
     cta: {
       title: "Colaboremos",
