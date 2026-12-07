@@ -15,7 +15,11 @@ export const en = {
     online: "online",
     openToCollabs: "open to collabs",
     role: "Computer Engineer · Containers · GNU/Linux",
-    tagline: "Building agent-native infrastructure & Terminal-as-Code tooling."
+    tagline: "Building agent-native infrastructure & Terminal-as-Code tooling.",
+    ircComment: "2003 · unirc.ar · /nick inwx",
+    aka: "a.k.a.",
+    skip: "skip",
+    replay: "replay"
   },
   bio: [
     "I'm a computer engineer who loves the parts of computing most people abstract away — containers, cgroups, namespaces, terminals, shells, and the long, weird history of Unix.",
@@ -33,7 +37,12 @@ export const en = {
     viewAllVideos: "View all videos",
     openSource: "open source · ls -la ~/oss",
     viewAllProjects: "View all projects",
-    techStack: "tech stack · cat ~/stack.yaml",
+    techStack: "tech stack · ls ~/stack",
+    sides: {
+      emiliano: "The storyteller. Videos, Unix history and a community to talk it over.",
+      inwx: "The builder. An IRC nick from 2003 that now ships open-source infrastructure.",
+      eminwux: "Both, under one handle."
+    },
     community: {
       heading: "community · connect discord",
       title: "Build, learn, and share with us",
@@ -160,7 +169,11 @@ export const es = {
     online: "en línea",
     openToCollabs: "abierto a colaborar",
     role: "Ingeniero Informático · Contenedores · GNU/Linux",
-    tagline: "Construyendo infraestructura agent-native y tooling Terminal-as-Code."
+    tagline: "Construyendo infraestructura agent-native y tooling Terminal-as-Code.",
+    ircComment: "2003 · unirc.ar · /nick inwx",
+    aka: "alias",
+    skip: "saltar",
+    replay: "repetir"
   },
   bio: [
     "Soy ingeniero informático y me apasionan las partes de la computación que la mayoría abstrae — contenedores, cgroups, namespaces, terminales, shells y la larga y extraña historia de Unix.",
@@ -178,7 +191,12 @@ export const es = {
     viewAllVideos: "Ver todos los videos",
     openSource: "código abierto · ls -la ~/oss",
     viewAllProjects: "Ver todos los proyectos",
-    techStack: "stack tecnológico · cat ~/stack.yaml",
+    techStack: "stack tecnológico · ls ~/stack",
+    sides: {
+      emiliano: "El narrador. Videos, historia de Unix y una comunidad para conversarla.",
+      inwx: "El constructor. Un nick de IRC de 2003 que hoy publica infraestructura open source.",
+      eminwux: "Los dos, bajo un mismo nombre."
+    },
     community: {
       heading: "comunidad · connect discord",
       title: "Construye, aprende y comparte con nosotros",

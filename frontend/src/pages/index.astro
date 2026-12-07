@@ -5,7 +5,7 @@ import HomeIsland from '../islands/HomeIsland.jsx';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
-  name: 'Emiliano Spinella | eminwux',
+  name: 'eminwux — Emiliano Spinella',
   url: new URL('/', Astro.site).toString(),
   description: 'Emiliano Spinella (eminwux) — Computer engineer building agent-native infrastructure (kukeon) and Terminal-as-Code tooling (sbsh). Linux & Unix storyteller.',
   isPartOf: {
@@ -16,14 +16,26 @@ const jsonLd = {
   about: {
     '@type': 'Person',
     name: 'Emiliano Spinella',
+    alternateName: ['eminwux', 'inwx'],
     url: new URL('/', Astro.site).toString(),
   },
 };
 ---
 <BaseLayout
-  title="Emiliano Spinella"
+  title="eminwux — Emiliano Spinella"
+  rawTitle
   description="Emiliano Spinella (eminwux) — Computer engineer building agent-native infrastructure (kukeon) and Terminal-as-Code tooling (sbsh). Linux & Unix storyteller."
   jsonLd={jsonLd}
 >
+  <script is:inline slot="head">
+    // First visit of the session, motion allowed: the identity terminal will
+    // animate, so keep its server-rendered final frame hidden until it does.
+    try {
+      if (sessionStorage.getItem('eminwux-intro-seen') !== '1' &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('intro-pending');
+      }
+    } catch (e) { /* storage unavailable: show the final frame */ }
+  </script>
   <HomeIsland client:load />
 </BaseLayout>
