@@ -37,9 +37,6 @@ export const en = {
     openSource: "open source · ls -la ~/oss",
     viewAllProjects: "View all projects",
     techStack: "tech stack · ls ~/stack",
-    sides: {
-      eminwux: "Both, under one handle."
-    },
     community: {
       heading: "community · connect discord",
       title: "Build, learn, and share with us",
@@ -188,9 +185,6 @@ export const es = {
     openSource: "código abierto · ls -la ~/oss",
     viewAllProjects: "Ver todos los proyectos",
     techStack: "stack tecnológico · ls ~/stack",
-    sides: {
-      eminwux: "Los dos, bajo un mismo nombre."
-    },
     community: {
       heading: "comunidad · connect discord",
       title: "Construye, aprende y comparte con nosotros",

@@ -67,7 +67,7 @@ const HomeBody = () => {
         </div>
 
         <section className="container-x merged" data-testid={HOME.sideEminwux} aria-labelledby="side-eminwux">
-          <SideHeader id="side-eminwux" token={PROFILE.handle} tone="accent" subtitle={t('home.sides.eminwux')} />
+          <SideHeader id="side-eminwux" token={PROFILE.handle} tone="accent" />
           <Neofetch />
           <CTA />
         </section>
