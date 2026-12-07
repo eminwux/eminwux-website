@@ -37,7 +37,12 @@ export const en = {
     viewAllVideos: "View all videos",
     openSource: "open source · ls -la ~/oss",
     viewAllProjects: "View all projects",
-    techStack: "tech stack · cat ~/stack.yaml",
+    techStack: "tech stack · ls ~/stack",
+    sides: {
+      emiliano: "The storyteller. Videos, Unix history and a community to talk it over.",
+      inwx: "The builder. An IRC nick from 2003 that now ships open-source infrastructure.",
+      eminwux: "Both, under one handle."
+    },
     community: {
       heading: "community · connect discord",
       title: "Build, learn, and share with us",
@@ -186,7 +191,12 @@ export const es = {
     viewAllVideos: "Ver todos los videos",
     openSource: "código abierto · ls -la ~/oss",
     viewAllProjects: "Ver todos los proyectos",
-    techStack: "stack tecnológico · cat ~/stack.yaml",
+    techStack: "stack tecnológico · ls ~/stack",
+    sides: {
+      emiliano: "El narrador. Videos, historia de Unix y una comunidad para conversarla.",
+      inwx: "El constructor. Un nick de IRC de 2003 que hoy publica infraestructura open source.",
+      eminwux: "Los dos, bajo un mismo nombre."
+    },
     community: {
       heading: "comunidad · connect discord",
       title: "Construye, aprende y comparte con nosotros",
