@@ -108,6 +108,7 @@ export const PROJECTS = [
     repo: 'https://github.com/federid/federid',
     helmCharts: 'https://github.com/federid/helm-charts',
     researchSlug: 'kwif',
+    relatedReferenceId: 'spiffe-helper-jwt-svid',
     stack: ['Go', 'Kubernetes', 'SPIFFE/SPIRE', 'Helm'],
     en: {
       description: 'Federates Kubernetes workload identities for secure access to AWS, Azure and Google Cloud services using Kubernetes service-account tokens or SPIFFE/SPIRE.',
