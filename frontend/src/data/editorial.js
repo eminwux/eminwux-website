@@ -1,8 +1,9 @@
 import { referenceById } from './references.js';
+import { researchBySlug } from './research.js';
 
 export const book = {
   id: 'redes-gnu-linux',
-  path: '/books/redes-gnu-linux/',
+  path: referenceById.redusers.path,
   title: referenceById.redusers.title,
   publisher: referenceById.redusers.organization,
   year: referenceById.redusers.date,
@@ -11,15 +12,25 @@ export const book = {
   url: referenceById.redusers.url,
 };
 
+function degreeMilestone({ degree, acronym, path }) {
+  return {
+    year: degree.year,
+    en: `${degree.title.en} · ${acronym} thesis`,
+    es: `${degree.title.es} · Trabajo final ${acronym}`,
+    href: path,
+    analytics: 'publication_click',
+  };
+}
+
 export const milestones = [
-  { year: 2007, en: 'Published Redes GNU/Linux', es: 'Publiqué Redes GNU/Linux', href: book.path },
+  { year: 2007, en: 'Published Redes GNU/Linux', es: 'Publiqué Redes GNU/Linux', href: book.path, analytics: 'publication_click' },
   { year: 2014, en: 'Computer Engineering degree', es: 'Título de Ingeniería Informática' },
   { year: 2021, en: 'Co-founded Syndeno', es: 'Cofundé Syndeno', href: referenceById['valencia-plaza'].url },
+  degreeMilestone(researchBySlug.eson),
   { year: 2022, en: 'Published the ESON Internet-Draft', es: 'Publiqué el Internet-Draft de ESON', href: referenceById.eson.url },
-  { year: 2022, en: 'Master’s degree in Computer Engineering', es: 'Máster en Ingeniería Informática' },
   { year: 2023, en: 'Executive MBA', es: 'Executive MBA' },
   { year: 2024, en: 'Contributed to Kubernetes', es: 'Contribuí a Kubernetes', href: referenceById.kubernetes.url },
-  { year: 2025, en: 'Master’s degree in Cybersecurity and Privacy', es: 'Máster en Ciberseguridad y Privacidad' },
+  degreeMilestone(researchBySlug.kwif),
   { year: 2025, en: 'Expanded technical documentary production', es: 'Amplié la producción de documentales técnicos', href: '/youtube/' },
   { year: 2026, en: 'Developing Kukeon and sbsh', es: 'Desarrollo de Kukeon y sbsh', href: '/projects/' },
 ];
@@ -38,7 +49,7 @@ export const homepage = {
     videos: 'Featured documentaries',
     articles: 'Latest articles',
     articlesAction: 'All articles',
-    publications: 'Publications and technical contributions',
+    publications: 'Publications and research',
     milestones: 'Selected milestones',
     timeline: 'Personal milestones',
     timelineAction: 'Full timeline',
@@ -65,7 +76,7 @@ export const homepage = {
     videos: 'Documentales destacados',
     articles: 'Últimos artículos',
     articlesAction: 'Todos los artículos',
-    publications: 'Publicaciones y contribuciones técnicas',
+    publications: 'Publicaciones e investigación',
     milestones: 'Hitos destacados',
     timeline: 'Trayectoria',
     timelineAction: 'Cronología completa',

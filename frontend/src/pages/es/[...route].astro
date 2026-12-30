@@ -8,10 +8,16 @@ import Contact from '../contact.astro';
 import Blog from '../blog/index.astro';
 import References from '../references.astro';
 import Book from '../books/redes-gnu-linux.astro';
+import ResearchPage from '../../components/ResearchPage.astro';
+import { research } from '../../data/research.js';
 
 export function getStaticPaths() {
-  return [undefined, 'about', 'projects', 'youtube', 'community', 'contact', 'blog', 'references', 'books/redes-gnu-linux']
-    .map((route) => ({ params: { route } }));
+  const standardPaths = [undefined, 'about', 'projects', 'youtube', 'community', 'contact', 'blog', 'references', 'books/redes-gnu-linux']
+    .map((route) => ({ params: { route }, props: { work: undefined } }));
+  return [
+    ...standardPaths,
+    ...research.map((work) => ({ params: { route: `research/${work.slug}` }, props: { work } })),
+  ];
 }
 
 const pages = {
@@ -24,6 +30,7 @@ const pages = {
   references: References,
   'books/redes-gnu-linux': Book,
 };
+const { work } = Astro.props;
 const Page = Astro.params.route ? pages[Astro.params.route as keyof typeof pages] : Home;
 ---
-<Page />
+{work ? <ResearchPage {work} /> : <Page />}

@@ -1,11 +1,27 @@
+import { research } from './research.js';
+
 export const referenceCategories = {
   education: { en: 'Education and academic references', es: 'Educación y referencias académicas' },
+  research: { en: 'Academic research', es: 'Investigación académica' },
   media: { en: 'Media and interviews', es: 'Medios y entrevistas' },
   openSource: { en: 'Open-source contributions', es: 'Contribuciones de código abierto' },
-  publications: { en: 'Publications and research', es: 'Publicaciones e investigación' },
+  publications: { en: 'Other publications', es: 'Otras publicaciones' },
 };
 
+export const publicationKinds = {
+  thesis: { en: 'Master’s thesis', es: 'Trabajo final de máster' },
+  draft: { en: 'Expired Internet-Draft', es: 'Internet-Draft vencido' },
+  book: { en: 'Book', es: 'Libro' },
+};
+
+export const researchReferences = research.map((work) => ({
+  ...work,
+  category: 'research',
+  kind: 'thesis',
+}));
+
 export const references = [
+  ...researchReferences,
   {
     id: 'utn-fra', category: 'education', featured: true, language: 'es',
     organization: 'Universidad Tecnológica Nacional — Facultad Regional Avellaneda',
@@ -144,6 +160,7 @@ export const references = [
   },
   {
     id: 'eson', category: 'publications', featured: false, language: 'en', date: '2022-01-26',
+    kind: 'draft',
     organization: 'IETF Datatracker',
     title: 'Event Streaming Open Network (ESON)',
     description: {
@@ -154,6 +171,7 @@ export const references = [
   },
   {
     id: 'redusers', category: 'publications', featured: false, language: 'es', date: '2007',
+    kind: 'book', path: '/books/redes-gnu-linux/',
     organization: 'RedUSERS',
     title: 'Redes GNU/Linux — Manual del Administrador',
     description: {
@@ -163,6 +181,8 @@ export const references = [
     url: 'https://www.redusers.com/noticias/publicaciones/lpcu128/',
   },
 ];
+
+export const publications = references.filter(({ category }) => category === 'research' || category === 'publications');
 
 export const referenceById = Object.fromEntries(references.map((reference) => [reference.id, reference]));
 

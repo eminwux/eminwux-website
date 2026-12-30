@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NavIsland from '../islands/NavIsland.jsx';
+import Breadcrumbs from './Breadcrumbs.astro';
+import PageHeading from './PageHeading.astro';
+import ReferenceList, { formatDate } from './ReferenceList.jsx';
+import { publicationKinds, referenceById, referenceCategories } from '../data/references.js';
+import { localizedPath, routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { en, es } from '../i18n/translations.js';
+import { personRef } from '../utils/structuredData.js';
+
+const { work } = Astro.props;
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const copy = (lang === 'es' ? es : en).research;
+const title = `${work.title} (${work.acronym}) · ${publicationKinds.thesis[lang]}`;
+const description = work.description[lang];
+const breadcrumbs = [
+  { title: referenceCategories.research[lang], href: localizedPath('/references/#research', lang) },
+  { title: work.acronym, href: path },
+];
+const degree = work.degree;
+const sections = [
+  { id: 'summary', title: copy.summary, content: work.summary[lang] },
+  { id: 'problem', title: copy.problem, content: work.problem[lang] },
+  { id: 'approach', title: copy.approach, content: work.approach[lang] },
+];
+const jsonLd = {
+  '@type': 'Thesis',
+  '@id': new URL(`${work.path}#thesis`, Astro.site).href,
+  url: new URL(work.path, Astro.site).href,
+  name: work.title,
+  alternateName: work.acronym,
+  author: personRef,
+  description: work.summary.en,
+  datePublished: work.date,
+  inLanguage: work.language,
+  keywords: work.keywords.en,
+  sameAs: [work.url, work.recordUrl],
+  inSupportOf: degree.title.es,
+  sourceOrganization: {
+    '@type': 'CollegeOrUniversity',
+    name: work.organization,
+    url: 'https://www.uoc.edu/',
+  },
+};
+---
+<BaseLayout {title} {description} {lang} {alternates} {breadcrumbs} {jsonLd} type="article" publishedTime={work.date} tags={work.keywords[lang]}>
+  <Fragment slot="head">
+    <meta name="citation_title" content={work.title} />
+    <meta name="citation_author" content={work.author} />
+    <meta name="citation_publication_date" content={work.date} />
+    <meta name="citation_dissertation_institution" content={work.organization} />
+    <meta name="citation_language" content={work.language} />
+    <meta name="citation_keywords" content={work.keywords.en.join('; ')} />
+    {work.pdfUrl && <meta name="citation_pdf_url" content={work.pdfUrl} />}
+  </Fragment>
+  <NavIsland {lang} {path} {alternates} />
+  <main id="main-content" tabindex="-1" class="container-x reading-page research-page">
+    <Breadcrumbs {lang} items={breadcrumbs} />
+    <PageHeading title={work.title} titleLang={work.language} {description} command={`cat ~/research/${work.slug}`} />
+    <dl class="publication-details">
+      <div>
+        <dt>{copy.author}</dt>
+        <dd><a class="link-u" href={localizedPath('/about/', lang)} rel="author">{work.author}</a></dd>
+      </div>
+      <div>
+        <dt>{copy.degree}</dt>
+        <dd><a class="link-u" href={localizedPath('/about/#education', lang)}>{degree.title[lang]}</a> ({degree.year})</dd>
+      </div>
+      <div>
+        <dt>{copy.university}</dt>
+        <dd lang="ca">{work.organization}</dd>
+      </div>
+      <div>
+        <dt>{copy.published}</dt>
+        <dd><time datetime={work.date}>{formatDate(work.date, lang)}</time></dd>
+      </div>
+      <div>
+        <dt>{copy.originalLanguage}</dt>
+        <dd>{copy.english}</dd>
+      </div>
+    </dl>
+    <div class="inline-actions research-sources">
+      <a class="terminal-button primary" href={work.url} data-analytics="publication_click">
+        {copy.repository} <span aria-hidden="true">↗</span>
+      </a>
+      {work.pdfUrl && (
+        <a class="terminal-button" href={work.pdfUrl} hreflang={work.language} data-analytics="publication_click">
+          {copy.pdf} <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+    {sections.map(({ id, title: heading, content }) => (
+      <section class="editorial-section research-section" aria-labelledby={id}>
+        <div class="section-top"><h2 id={id}>{heading}</h2></div>
+        <p>{content}</p>
+      </section>
+    ))}
+    <section class="editorial-section research-section" aria-labelledby="contributions">
+      <div class="section-top"><h2 id="contributions">{copy.contributions}</h2></div>
+      <ul class="project-bullets">
+        {work.contributions[lang].map((contribution: string) => <li>{contribution}</li>)}
+      </ul>
+    </section>
+    <section class="editorial-section research-section" aria-labelledby="keywords technologies">
+      <div class="section-top"><h2 id="keywords">{copy.keywords}</h2></div>
+      <ul class="topic-tags">
+        {work.keywords[lang].map((keyword: string) => <li class="tag">{keyword}</li>)}
+      </ul>
+      <div class="section-top research-subheading"><h2 id="technologies">{copy.technologies}</h2></div>
+      <ul class="topic-tags">
+        {work.technologies.map((technology: string) => <li class="tag">{technology}</li>)}
+      </ul>
+    </section>
+    <section class="editorial-section research-section" aria-labelledby="related">
+      <div class="section-top"><h2 id="related">{copy.related}</h2></div>
+      {work.relatedDescription && <p>{work.relatedDescription[lang]}</p>}
+      <ReferenceList {lang} entries={work.relatedReferences.map((id: string) => referenceById[id])} />
+      {work.repositories.length > 0 && (
+        <ul class="resource-list">
+          {work.repositories.map(({ title: name, url }: { title: string; url: string }) => (
+            <li><a class="link-u" href={url} data-analytics="publication_click">GitHub · {name} <span aria-hidden="true">↗</span></a></li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </main>
+</BaseLayout>

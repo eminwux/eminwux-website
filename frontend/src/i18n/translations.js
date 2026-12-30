@@ -105,7 +105,26 @@ export const en = {
     x: "x",
     linkedin: "linkedin",
     youtube: "youtube",
+    instagram: "instagram",
     windowTitle: "links · ~/contacts"
+  },
+  research: {
+    overview: "Research overview",
+    author: "Author",
+    degree: "Degree",
+    university: "University",
+    published: "Publication date",
+    originalLanguage: "Original language",
+    english: "English",
+    repository: "UOC repository",
+    pdf: "Thesis PDF",
+    summary: "Research summary",
+    problem: "Problem addressed",
+    approach: "Proposed approach",
+    contributions: "Main contributions",
+    keywords: "Keywords",
+    technologies: "Technologies",
+    related: "Related projects and publications"
   },
   about: {
     back: "cd ~",
@@ -229,7 +248,26 @@ export const es = {
     x: "x",
     linkedin: "linkedin",
     youtube: "youtube",
+    instagram: "instagram",
     windowTitle: "enlaces · ~/contactos"
+  },
+  research: {
+    overview: "Sobre la investigación",
+    author: "Autor",
+    degree: "Título",
+    university: "Universidad",
+    published: "Fecha de publicación",
+    originalLanguage: "Idioma original",
+    english: "Inglés",
+    repository: "Repositorio de la UOC",
+    pdf: "Trabajo final en PDF",
+    summary: "Resumen de la investigación",
+    problem: "Problema abordado",
+    approach: "Enfoque propuesto",
+    contributions: "Principales aportes",
+    keywords: "Palabras clave",
+    technologies: "Tecnologías",
+    related: "Proyectos y publicaciones relacionados"
   },
   about: {
     back: "cd ~",

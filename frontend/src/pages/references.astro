@@ -14,8 +14,8 @@ const lang = routeLanguage(path);
 const alternates = routeAlternates(path);
 const title = lang === 'es' ? 'Referencias' : 'References';
 const description = lang === 'es'
-  ? 'Material educativo que cita mi trabajo, entrevistas, contribuciones de código abierto y publicaciones técnicas.'
-  : 'Course material that cites my work, interviews, open-source contributions and technical publications.';
+  ? 'Investigación académica, material educativo que cita mi trabajo, entrevistas, contribuciones de código abierto y publicaciones técnicas.'
+  : 'Academic research, course material that cites my work, interviews, open-source contributions and technical publications.';
 const breadcrumbs = [{ title, href: path }];
 const jsonLd = { '@type': 'CollectionPage', name: title, about: personRef, isPartOf: websiteRef };
 ---

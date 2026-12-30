@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { PROFILE, SOCIAL } from '../data/site.js';
+import { PROFILE, SOCIAL, SOCIAL_PROFILE_LABELS } from '../data/site.js';
 import { homepage } from '../data/editorial.js';
 import { personRef, websiteRef, breadcrumbJsonLd } from '../utils/structuredData.js';
 import { localizedPath } from '../i18n/routes.js';
@@ -48,7 +48,6 @@ const canonicalURL = new URL(canonical ?? path, site);
 const ogImage = new URL(image, site).toString();
 const fullTitle = rawTitle ? title : `${title} | eminwux`;
 const locale = { en: 'en_US', es: 'es_AR' };
-const { github, youtube, linkedin, twitter } = SOCIAL;
 const pageData = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 const graph = [
   {
@@ -68,7 +67,7 @@ const graph = [
     jobTitle: 'Computer Engineer',
     url: site.href,
     description: homepage.en.intro,
-    sameAs: [github, youtube, linkedin, twitter],
+    sameAs: (Object.keys(SOCIAL_PROFILE_LABELS) as Array<keyof typeof SOCIAL_PROFILE_LABELS>).map((key) => SOCIAL[key]),
   },
   ...pageData,
   ...(breadcrumbs.length ? [breadcrumbJsonLd([

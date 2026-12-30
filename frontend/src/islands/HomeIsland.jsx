@@ -3,12 +3,13 @@ import Nav from '../components/Nav';
 import IdentityTerminal from '../components/IdentityTerminal';
 import Projects from '../components/Projects';
 import FeaturedVideoCard from '../components/home/FeaturedVideoCard';
+import PublicationList from '../components/PublicationList';
 import ReferenceList from '../components/ReferenceList';
 import Milestones from '../components/Milestones';
 import { LanguageProvider, useLanguage } from '../i18n/LanguageContext';
 import { PROFILE, VIDEOS, SOCIAL, COMMUNITY } from '../data/site';
-import { book, homepage } from '../data/editorial';
-import { referenceById, references } from '../data/references';
+import { homepage } from '../data/editorial';
+import { publications, references } from '../data/references';
 
 const featuredVideos = ['RJYe_uRVJi4', 'Kqbg1xHZbuw', '1QFqUFEPGRw']
   .map((id) => VIDEOS.find((video) => video.id === id));
@@ -31,7 +32,6 @@ function Section({ id, title, command, action, children }) {
 function HomeBody({ posts }) {
   const { lang, link, t } = useLanguage();
   const copy = homepage[lang];
-  const draft = referenceById.eson;
 
   return (
     <>
@@ -86,19 +86,8 @@ function HomeBody({ posts }) {
           </Section>
 
           <Section id="publications" title={copy.publications} command="cat ~/publications"
-            action={{ href: link('/references/#publications'), label: copy.referencesAction }}>
-            <ul className="editorial-list publication-grid">
-              <li className="editorial-row">
-                <div className="row-meta"><span>{book.publisher}</span><time dateTime={book.year}>{book.year}</time></div>
-                <h3><a href={link(book.path)} className="link-u" data-analytics="publication_click"><span lang="es">{book.title}</span> <span aria-hidden="true">↗</span></a></h3>
-                <p>{book.description[lang]}</p>
-              </li>
-              <li className="editorial-row">
-                <div className="row-meta"><span>{draft.organization}</span><time dateTime={draft.date}>{draft.date.slice(0, 4)}</time></div>
-                <h3><a href={draft.url} className="link-u" data-analytics="publication_click"><span lang="en">{draft.title}</span> <span aria-hidden="true">↗</span></a></h3>
-                <p>{draft.description[lang]}</p>
-              </li>
-            </ul>
+            action={{ href: link('/references/'), label: copy.referencesAction }}>
+            <PublicationList entries={publications} lang={lang} />
           </Section>
 
           <Section id="milestones" title={copy.milestones} command="git log --oneline"
