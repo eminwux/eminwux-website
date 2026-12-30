@@ -125,7 +125,7 @@ export const research = [
     repositories: [
       { title: 'syndeno/draft-spinella-event-streaming-open-network', url: 'https://github.com/syndeno/draft-spinella-event-streaming-open-network' },
     ],
-    relatedReferences: ['eson'],
+    relatedReferences: ['eson', 'uoc-eson-article'],
     relatedDescription: {
       en: 'The later IETF Internet-Draft presents the architecture and protocol as a standards proposal. The Datatracker lists the draft as expired.',
       es: 'El Internet-Draft posterior presenta la arquitectura y el protocolo como una propuesta de estandarización. El Datatracker registra el borrador como vencido.',
