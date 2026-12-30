@@ -11,6 +11,7 @@ const { lang } = Astro.props;
       {Object.entries(SOCIAL_PROFILE_LABELS).map(([key, label]) => (
         <a href={SOCIAL[key as keyof typeof SOCIAL_PROFILE_LABELS]} class="link-u" data-analytics="contact_click">{label}</a>
       ))}
+      <a href={localizedPath('/talks/', lang)} class="link-u">{lang === 'es' ? 'Charlas y entrevistas' : 'Talks & Interviews'}</a>
       <a href="/rss.xml" class="link-u">RSS</a>
     </div>
   </div>

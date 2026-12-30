@@ -424,12 +424,22 @@ const measurementId = 'G-Z1B7WDPT3W';
     const trackLink = (event) => {
       if (event.defaultPrevented || document.documentElement.dataset.analyticsEnabled !== 'true') return;
       if (event.type === 'auxclick' && event.button !== 1) return;
-      const link = event.target instanceof Element ? event.target.closest('a[data-analytics]') : null;
+      const link = event.target instanceof Element ? event.target.closest('a[data-analytics],button[data-analytics]') : null;
       if (!link || typeof window.gtag !== 'function') return;
 
       const { analytics, projectName, videoId, referenceName } = link.dataset;
       window.gtag('event', analytics, {
-        destination_url: link.href,
+        destination_url: link.href || link.dataset.destination,
+        ...(link.dataset.sourceSection && { source_section: link.dataset.sourceSection }),
+        ...(link.dataset.appearanceId && {
+          appearance_id: link.dataset.appearanceId,
+          appearance_type: link.dataset.appearanceType,
+          media_format: link.dataset.mediaFormat,
+          channel_name: link.dataset.channelName,
+          publication_year: Number(link.dataset.publicationYear),
+          language: link.dataset.language,
+        }),
+        ...(analytics === 'appearance_play' && { playback_status: 'intent' }),
         page_location: window.location.href,
         ...(projectName && { project_name: projectName }),
         ...(videoId && { video_id: videoId }),

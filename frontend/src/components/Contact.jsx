@@ -27,7 +27,7 @@ const Row = ({ Icon, label, value, href, testid }) => (
 );
 
 const Contact = () => {
-  const { t } = useLanguage();
+  const { t, lang, link } = useLanguage();
 
   return (
     <section id="contact" data-testid={HOME.contact} >
@@ -36,6 +36,7 @@ const Contact = () => {
           <Prompt cmd="cat ~/.contact" />
           <Comment># {t('contact.comment1')}</Comment>
           <Comment># {t('contact.comment2')}</Comment>
+          <a className="editorial-action link-u block mt-3" href={link('/talks/')}>{lang === 'es' ? 'Ver participaciones anteriores' : 'See previous speaking appearances'} ↗</a>
         </TerminalWindow>
 
         <div className="win">

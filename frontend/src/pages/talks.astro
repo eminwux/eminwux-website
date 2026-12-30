@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TalksIsland from '../islands/TalksIsland.jsx';
+import { appearances, talksTitle, talksIntro } from '../data/appearances.js';
+import { routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { personRef } from '../utils/structuredData.js';
+
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const title = lang === 'es' ? 'Emiliano Spinella — Charlas, entrevistas y conferencias | eminwux'
+  : 'Emiliano Spinella — Talks, Interviews & Conferences | eminwux';
+
+const jsonLd = {
+  '@type': 'ItemList',
+  name: talksTitle[lang],
+  itemListElement: appearances.map((record, index) => {
+    const { title, channel, language, description, youtubeId, youtubeUrl, audioUrl, audioDate, duration } = record;
+    const common = {
+      description: description[lang], inLanguage: language, contributor: personRef,
+      publisher: { '@type': 'Organization', name: channel },
+    };
+    const audio = audioUrl && {
+      ...common, '@type': 'AudioObject', name: title, url: audioUrl, datePublished: audioDate,
+    };
+    return {
+      '@type': 'ListItem', position: index + 1,
+      item: youtubeId ? {
+        ...common, '@type': 'VideoObject', name: title, url: youtubeUrl,
+        thumbnailUrl: `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
+        duration: duration && `PT${duration.replace(':', 'M')}S`,
+        ...(audio && { associatedMedia: audio }),
+      } : audio,
+    };
+  }),
+};
+---
+<BaseLayout {title} rawTitle description={talksIntro[lang]} {lang} {alternates} {jsonLd}>
+  <TalksIsland client:load {lang} {path} {alternates} />
+</BaseLayout>

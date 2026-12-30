@@ -6,7 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import FeaturedVideoCard from './home/FeaturedVideoCard';
 
 export default function YouTube() {
-  const { lang } = useLanguage();
+  const { lang, link } = useLanguage();
   const [subject, setSubject] = useState('');
   const copy = documentaryCopy[lang];
 
@@ -30,6 +30,7 @@ export default function YouTube() {
         <p>{copy.description}</p>
         <a href={`${SOCIAL.youtube}?sub_confirmation=1`} className="terminal-button" target="_blank" rel="noreferrer"
           data-analytics="youtube_subscribe_click">{copy.subscribe} ↗</a>
+          <a className="editorial-action link-u block mt-3" href={link('/talks/')}>{lang === 'es' ? 'Charlas y entrevistas en otros canales' : 'Talks & interviews on other channels'} ↗</a>
       </header>
       <nav className="topic-filter" aria-label={copy.filter}>
         <h2>{copy.filter}</h2>

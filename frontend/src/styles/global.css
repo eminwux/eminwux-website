@@ -818,3 +818,32 @@ main:focus { outline: none; }
   .identity-controls { visibility: hidden; }
   .intro-pending .identity-stage { visibility: visible; animation: none; }
 }
+
+.talk-row {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 28px 0;
+  border-top: 1px dashed var(--border);
+  scroll-margin-top: 90px;
+  font-size: 14px;
+}
+.talk-row h2 { font-size: 20px; margin: 8px 0; line-height: 1.3; }
+.talk-row p { color: var(--fg-dim); margin: 12px 0; line-height: 1.65; }
+.talk-row iframe, .talk-row button, .talk-audio { width: 100%; aspect-ratio: 16/9; }
+.talk-audio {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: var(--accent);
+  background: repeating-linear-gradient(0deg, transparent 0 4px, var(--border-soft) 5px), var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.talk-actions { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.talk-row button:hover, .talk-audio:hover { border-color: var(--accent); }
+@media (max-width: 740px) {
+  .talk-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}

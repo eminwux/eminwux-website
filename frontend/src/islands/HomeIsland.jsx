@@ -1,3 +1,5 @@
+import { appearances, talksTitle, tracking } from '../data/appearances';
+import { Headphones, Play } from 'lucide-react';
 import React from 'react';
 import Nav from '../components/Nav';
 import IdentityTerminal from '../components/IdentityTerminal';
@@ -22,7 +24,7 @@ function Section({ id, title, command, action, children }) {
           <p className="shell-command" aria-hidden="true"><span>$</span> {command}</p>
           <h2 id={id}>{title}</h2>
         </div>
-        {action && <a className="editorial-action link-u" href={action.href}>{action.label} <span aria-hidden="true">↗</span></a>}
+        {action && <a className="editorial-action link-u" href={action.href} data-analytics={action.analytics} data-source-section={action.analytics && "home"}>{action.label} <span aria-hidden="true">↗</span></a>}
       </div>
       {children}
     </section>
@@ -67,6 +69,22 @@ function HomeBody({ posts }) {
             action={{ href: link('/youtube/'), label: t('home.viewAllVideos') }}>
             <div className="documentary-grid">
               {featuredVideos.map((video) => <FeaturedVideoCard key={video.id} video={video} />)}
+            </div>
+          </Section>
+
+          <Section id="talks" title={talksTitle[lang]} command="ls ~/talks/"
+            action={{ href: link('/talks/'), label: lang === 'es' ? 'Ver todas las charlas' : 'View all talks', analytics: 'view_all_talks_click' }}>
+            <div className="documentary-grid">
+              {appearances.filter(item => item.featured).map(item => (
+                <a key={item.id} className="win p-4 focus-ring" href={link('/talks/#' + item.id)}
+                  data-analytics="appearance_click" {...tracking(item, 'home')}>
+                  <div className="row-meta">
+                    {item.youtubeId ? <Play size={16} /> : <Headphones size={16} />}
+                    <span className="accent">{item.year}</span> {item.channel}
+                  </div>
+                  <h3 className="mt-3" lang={item.language}>{item.title}</h3>
+                </a>
+              ))}
             </div>
           </Section>
 

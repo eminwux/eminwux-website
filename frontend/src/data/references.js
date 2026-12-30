@@ -1,3 +1,4 @@
+import { appearances } from './appearances.js';
 import { research } from './research.js';
 
 export const referenceCategories = {
@@ -128,26 +129,12 @@ export const references = [
     },
     url: 'https://lanzadera.es/proyecto/syndeno/',
   },
-  {
-    id: 'discovering-tech-stories', category: 'media', featured: false, language: 'es',
-    organization: 'Discovering Tech Stories', date: '2022-09-14',
-    title: 'Emiliano Spinella, CTO & Co-Founder de Syndeno',
-    description: {
-      en: 'An interview about entrepreneurship and engineering leadership.',
-      es: 'Entrevista sobre emprendimiento y liderazgo en ingeniería.',
-    },
-    url: 'https://www.ivoox.com/en/69-emiliano-spinella-cto-co-founder-de-audios-mp3_rf_92432887_1.html',
-  },
-  {
-    id: 'codeadores', category: 'media', featured: false, language: 'es', date: '2025-11-18',
-    organization: 'Codeadores',
-    title: 'Unix con Emiliano Spinella',
-    description: {
-      en: 'A podcast interview about Unix, Linux and BSD.',
-      es: 'Entrevista sobre Unix, Linux y BSD.',
-    },
-    url: 'https://podcasts.apple.com/no/podcast/unix-con-emiliano-spinella/id1774030219?i=1000737286415',
-  },
+  ...appearances.map(item => ({
+    id: item.id, category: 'media', featured: false, language: item.language,
+    organization: item.channel, date: item.audioDate || String(item.year),
+    title: item.referenceTitle || item.title, description: item.description,
+    url: item.audioUrl || item.youtubeUrl,
+  })),
   {
     id: 'kubernetes', category: 'openSource', featured: true, language: 'en', date: '2024',
     organization: 'Kubernetes',

@@ -131,6 +131,7 @@ const Body = () => {
           <Milestones />
           <div className="inline-actions">
             <a href={link(book.path)} className="link-u editorial-action" data-analytics="publication_click" lang="es">{book.title} ↗</a>
+          <a className="editorial-action link-u block mt-3" href={link('/talks/')}>{lang === 'es' ? 'Charlas y entrevistas' : 'Talks & Interviews'} ↗</a>
             <a href={link('/references/')} className="link-u editorial-action">{copy.referencesAction} ↗</a>
           </div>
         </section>
