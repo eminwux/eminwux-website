@@ -9,7 +9,7 @@ export default function Projects({ compact = false }) {
 
   return (
     <div data-testid={HOME.projects} className={compact ? 'project-grid' : 'project-details'}>
-      {PROJECTS.map((project) => {
+      {PROJECTS.filter((project) => !project.secondary).map((project) => {
         const copy = project[lang];
         const name = compact ? (project.compactName ?? project.name) : project.name;
         return (

@@ -7,6 +7,7 @@ import { TerminalWindow, Prompt, Comment } from "../components/Terminal";
 import Milestones from "../components/Milestones";
 import PublicationList from "../components/PublicationList";
 import { book, homepage } from "../data/editorial";
+import { speaking } from "../data/speaking";
 import Nav from "../components/Nav";
 import { LanguageProvider, useLanguage } from "../i18n/LanguageContext";
 import {
@@ -105,6 +106,9 @@ const Body = () => {
                 </a>
                 <a data-analytics="contact_click" href={SOCIAL.linkedin} target="_blank" rel="noreferrer" className="link-u" style={{ fontSize: 13, color: "var(--fg)", padding: "8px 14px", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8 }}>
                   <Linkedin size={13} /> linkedin.com/in/eminwux
+                </a>
+                <a href={link(speaking.path)} className="editorial-action link-u self-center">
+                  {speaking[lang].title} <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>

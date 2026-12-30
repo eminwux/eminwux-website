@@ -3,8 +3,9 @@ import { gunzipSync } from 'node:zlib';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { research } from '../src/data/research.js';
-import { referenceById } from '../src/data/references.js';
-import { SOCIAL } from '../src/data/site.js';
+import { referenceById, references } from '../src/data/references.js';
+import { PROJECTS, SOCIAL } from '../src/data/site.js';
+import { speaking } from '../src/data/speaking.js';
 import { personRef } from '../src/utils/structuredData.js';
 
 const site = 'https://eminwux.com';
@@ -131,5 +132,96 @@ for (const prefix of ['', '/es']) {
     assert.ok(output('sitemap-0.xml').includes(site + path));
     assert.ok(indexed.some(entry => entry.url === path && entry.content.includes('Telefé Rosario')));
     assert.equal(page(prefix + '/').split('data-analytics="appearance_click"').length, 4);
+  });
+}
+
+for (const lang of ['en', 'es']) {
+  const prefix = lang === 'es' ? '/es' : '';
+
+  test(`${lang}: secondary projects, repository actions and reciprocal research links`, () => {
+    const html = page(`${prefix}/projects/`);
+    const [flagship, secondary] = html.split('id="other-projects"');
+    assert.ok(secondary.includes(lang === 'es' ? 'Otros proyectos de código abierto' : 'Other open-source projects'));
+    assert.ok(flagship.includes('id="kukeon"') && flagship.includes('id="sbsh"'));
+    const home = page(`${prefix}/`);
+    const software = schema(html).filter((node) => node['@type'] === 'SoftwareSourceCode');
+    for (const project of PROJECTS.filter(({ secondary }) => secondary)) {
+      const card = secondary.split(`id="${project.id}"`)[1]?.split('</article>')[0];
+      assert.ok(card.includes(`>${project.name}</h3>`));
+      assert.ok(card.includes(project[lang].description));
+      assert.ok(project.stack.every((technology) => card.includes(`>${technology}</li>`)));
+      const actions = (card.match(/<a [^>]+>/g) ?? []).filter((link) => link.includes(`href="${project.repo}"`));
+      assert.equal(actions.length, 2);
+      assert.ok(actions.some((link) => link.includes('data-analytics="project_website_click"')));
+      assert.ok(actions.some((link) => link.includes('data-analytics="github_star_click"')));
+      assert.ok(actions.every((link) => link.includes(`data-project-name="${project.name}"`)));
+      assert.ok(!home.includes(`id="${project.id}"`));
+      assert.equal(software.find(({ name }) => name === project.name).codeRepository, project.repo);
+    }
+    const federid = PROJECTS.find(({ id }) => id === 'federid');
+    assert.ok(secondary.includes(`href="${federid.helmCharts}"`));
+    assert.ok(secondary.includes(`href="${prefix}/research/kwif/"`));
+    assert.ok(page(`${prefix}/research/kwif/`).includes(`href="${prefix}/projects/#federid"`));
+  });
+
+  test(`${lang}: educational guide editions and public speaking reference are grouped and tracked`, () => {
+    const html = page(`${prefix}/references/`);
+    const guide = referenceById['mexico-recursos-digitales'];
+    const forum = referenceById['deperu-level-3-forum'];
+    assert.equal(new Set(references.map(({ id }) => id)).size, references.length);
+    for (const reference of [guide, forum]) {
+      const category = html.split(`aria-labelledby="${reference.category}"`)[1].split('</section>')[0];
+      assert.equal(category.split(`id="${reference.id}"`).length, 2);
+      assert.ok(category.includes(reference.description[lang]));
+    }
+    const documentary = page('/video/Rch039H0SL4/');
+    for (const source of guide.links) {
+      for (const output of [html, documentary]) {
+        assert.equal(output.split(`href="${source.url}"`).length, 2);
+        assert.match(output.split(`href="${source.url}"`)[1].split('</a>')[0], /data-analytics="external_reference_click"/);
+      }
+    }
+    assert.ok(html.includes(`href="${forum.url}"`));
+    assert.match(html, /<time datetime="2012-06"/i);
+  });
+
+  test(`${lang}: speaking SEO, contextual links, appearances and analytics`, () => {
+    const path = `${prefix}${speaking.path}`;
+    const html = page(path);
+    const copy = speaking[lang];
+    const escapedTitle = copy.title.replace('&', '&amp;');
+    assert.ok(html.includes(`<title>${escapedTitle} | eminwux</title>`));
+    assert.ok(html.includes(`<meta name="description" content="${copy.description}"`));
+    assert.ok(html.replace('&#38;', '&amp;').includes(`property="og:title" content="${escapedTitle} | eminwux"`));
+    assert.ok(html.includes(`property="og:description" content="${copy.description}"`));
+    assert.ok(html.includes(`property="og:url" content="${site}${path}"`));
+    assert.ok(html.includes(`rel="canonical" href="${site}${path}"`));
+    assert.ok(html.includes(`hreflang="en" href="${site}/speaking/"`));
+    assert.ok(html.includes(`hreflang="es" href="${site}/es/speaking/"`));
+    assert.ok(html.includes(`hreflang="x-default" href="${site}/speaking/"`));
+    assert.ok(output('sitemap-0.xml').includes(`<loc>${site}${path}</loc>`));
+    assert.ok(indexed.some((entry) => entry.url === path && entry.content.includes(copy.topics[0])));
+
+    const graph = schema(html);
+    assert.deepEqual(graph.find((node) => node['@type'] === 'WebPage').about, personRef);
+    assert.equal(graph.filter((node) => node['@type'] === 'Person' && node['@id'] === personRef['@id']).length, 1);
+    for (const version of ['short', 'extended']) {
+      assert.ok(copy[version].paragraphs.every((paragraph) => html.includes(paragraph)));
+      assert.match(html, new RegExp(`data-copy-bio="bio-${version}"[^>]+data-analytics="speaker_bio_copy"[^>]+data-destination="#bio-${version}"`));
+    }
+    for (const event of ['speaking_inquiry_click', 'collaboration_contact_click']) {
+      assert.match(html, new RegExp(`href="${SOCIAL.email}\\?subject=[^"]+"[^>]+data-analytics="${event}"`));
+    }
+    const archive = page(`${prefix}/talks/`);
+    for (const id of ['telefe', 'cloud-services', 'valencia-codes', 'codeadores']) {
+      assert.ok(html.includes(`href="${prefix}/talks/#${id}"`));
+      assert.ok(archive.includes(`id="${id}"`));
+    }
+    assert.match(html, /data-analytics="appearance_click"[^>]+data-source-section="speaking"/);
+    assert.match(html, /data-analytics="view_all_talks_click"/);
+    assert.ok(html.includes(`href="${prefix}/talks/"`));
+    for (const route of ['/', '/about/', '/talks/', '/contact/']) {
+      assert.ok(page(`${prefix}${route}`).includes(`href="${path}"`));
+    }
   });
 }

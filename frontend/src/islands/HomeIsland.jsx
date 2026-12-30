@@ -11,6 +11,7 @@ import Milestones from '../components/Milestones';
 import { LanguageProvider, useLanguage } from '../i18n/LanguageContext';
 import { PROFILE, VIDEOS, SOCIAL, COMMUNITY } from '../data/site';
 import { homepage } from '../data/editorial';
+import { speaking } from '../data/speaking';
 import { publications, references } from '../data/references';
 
 const featuredVideos = ['RJYe_uRVJi4', 'Kqbg1xHZbuw', '1QFqUFEPGRw']
@@ -125,6 +126,7 @@ function HomeBody({ posts }) {
             <p>{copy.contactIntro}</p>
             <div className="inline-actions">
               <a href={SOCIAL.email} className="terminal-button primary" data-analytics="contact_click">{copy.contactAction} ↗</a>
+              <a href={link(speaking.path)} className="editorial-action link-u">{speaking[lang].title} <span aria-hidden="true">↗</span></a>
               <a href={`${SOCIAL.youtube}?sub_confirmation=1`} className="link-u editorial-action" data-analytics="youtube_subscribe_click">{t('home.cta.subscribe')} ↗</a>
             </div>
           </Section>

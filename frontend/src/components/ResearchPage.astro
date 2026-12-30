@@ -5,6 +5,7 @@ import Breadcrumbs from './Breadcrumbs.astro';
 import PageHeading from './PageHeading.astro';
 import ReferenceList, { formatDate } from './ReferenceList.jsx';
 import { publicationKinds, referenceById, referenceCategories } from '../data/references.js';
+import { PROJECTS } from '../data/site.js';
 import { localizedPath, routeAlternates, routeLanguage } from '../i18n/routes.js';
 import { en, es } from '../i18n/translations.js';
 import { personRef } from '../utils/structuredData.js';
@@ -21,6 +22,7 @@ const breadcrumbs = [
   { title: work.acronym, href: path },
 ];
 const degree = work.degree;
+const project = PROJECTS.find(({ researchSlug }) => researchSlug === work.slug);
 const sections = [
   { id: 'summary', title: copy.summary, content: work.summary[lang] },
   { id: 'problem', title: copy.problem, content: work.problem[lang] },
@@ -118,6 +120,12 @@ const jsonLd = {
       <div class="section-top"><h2 id="related">{copy.related}</h2></div>
       {work.relatedDescription && <p>{work.relatedDescription[lang]}</p>}
       <ReferenceList {lang} entries={work.relatedReferences.map((id: string) => referenceById[id])} />
+      {project && (
+        <a class="editorial-action link-u" href={localizedPath(`/projects/#${project.id}`, lang)}
+          data-analytics="project_website_click" data-project-name={project.name}>
+          {lang === 'es' ? `Ver el proyecto ${project.name}` : `Explore the ${project.name} project`} <span aria-hidden="true">↗</span>
+        </a>
+      )}
       {work.repositories.length > 0 && (
         <ul class="resource-list">
           {work.repositories.map(({ title: name, url }: { title: string; url: string }) => (

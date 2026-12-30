@@ -101,6 +101,34 @@ export const PROJECTS = [
       caption: 'La demostración de sbsh con un espacio de trabajo de Terraform',
     },
   },
+  {
+    id: 'federid',
+    name: 'federid',
+    secondary: true,
+    repo: 'https://github.com/federid/federid',
+    helmCharts: 'https://github.com/federid/helm-charts',
+    researchSlug: 'kwif',
+    stack: ['Go', 'Kubernetes', 'SPIFFE/SPIRE', 'Helm'],
+    en: {
+      description: 'Federates Kubernetes workload identities for secure access to AWS, Azure and Google Cloud services using Kubernetes service-account tokens or SPIFFE/SPIRE.',
+    },
+    es: {
+      description: 'Federa identidades de cargas de trabajo de Kubernetes para acceder de forma segura a servicios de AWS, Azure y Google Cloud mediante tokens de cuentas de servicio de Kubernetes o SPIFFE/SPIRE.',
+    },
+  },
+  {
+    id: 'ocid',
+    name: 'ocid',
+    secondary: true,
+    repo: 'https://github.com/eminwux/ocid',
+    stack: ['Go', 'OAuth 2.0', 'OpenID Connect', 'PKCE'],
+    en: {
+      description: 'A command-line tool for running authentication flows and managing tokens with OAuth 2.0 authorization servers and OpenID Connect identity providers. It supports authorization code with PKCE and client credentials.',
+    },
+    es: {
+      description: 'Herramienta de línea de comandos para ejecutar flujos de autenticación y gestionar tokens con servidores de autorización OAuth 2.0 y proveedores de identidad OpenID Connect. Admite el flujo de código de autorización con PKCE y el de credenciales de cliente.',
+    },
+  },
 ];
 
 export const VIDEOS = [
