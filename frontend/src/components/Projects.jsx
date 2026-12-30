@@ -11,11 +11,12 @@ export default function Projects({ compact = false }) {
     <div data-testid={HOME.projects} className={compact ? 'project-grid' : 'project-details'}>
       {PROJECTS.map((project) => {
         const copy = project[lang];
+        const name = compact ? (project.compactName ?? project.name) : project.name;
         return (
           <article id={project.id} key={project.id} className="project-entry"
             data-testid={project.id === 'kukeon' ? HOME.projectKukeon : HOME.projectSbsh}>
             <div className="project-copy">
-              <p className="project-name"><span aria-hidden="true">~/</span>{project.name}</p>
+              <p className="project-name"><span aria-hidden="true">~/</span>{name}</p>
               <Heading>{copy.tagline}</Heading>
               <p>{copy.description}</p>
               {!compact && (
@@ -31,7 +32,7 @@ export default function Projects({ compact = false }) {
               <div className="inline-actions">
                 <a href={project.url} target="_blank" rel="noreferrer" className="terminal-button"
                   data-analytics="project_website_click" data-project-name={project.name}>
-                  {lang === 'es' ? 'Visitá' : 'Visit'} {project.name} <span aria-hidden="true">↗</span>
+                  {lang === 'es' ? 'Visitá' : 'Visit'} {name} <span aria-hidden="true">↗</span>
                 </a>
                 <a href={project.repo} target="_blank" rel="noreferrer" className="editorial-action link-u"
                   data-analytics="github_star_click" data-project-name={project.name}>
