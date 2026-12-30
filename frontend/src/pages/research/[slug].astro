@@ -1,0 +1,11 @@
+---
+import ResearchPage from '../../components/ResearchPage.astro';
+import { research } from '../../data/research.js';
+
+export function getStaticPaths() {
+  return research.map((work) => ({ params: { slug: work.slug }, props: { work } }));
+}
+
+const { work } = Astro.props;
+---
+<ResearchPage {work} />

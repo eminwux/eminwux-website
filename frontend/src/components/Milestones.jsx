@@ -1,5 +1,5 @@
 import React from 'react';
-import { book, milestones } from '../data/editorial';
+import { milestones } from '../data/editorial';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export default function Milestones({ selected = false }) {
@@ -13,7 +13,7 @@ export default function Milestones({ selected = false }) {
           <time dateTime={String(milestone.year)}>{milestone.year}</time>
           {milestone.href ? (
             <a className="link-u" href={milestone.href.startsWith('/') ? link(milestone.href) : milestone.href}
-              data-analytics={milestone.href === book.path ? 'publication_click' : undefined}>{milestone[lang]}</a>
+              data-analytics={milestone.analytics}>{milestone[lang]}</a>
           ) : <span>{milestone[lang]}</span>}
         </li>
       ))}

@@ -18,3 +18,6 @@ GitHub Pages deployment.
 - Project images in `public/projects` come from the Kukeon and sbsh
   repositories. The sbsh image is a still from the Terraform demo linked
   on the Projects page.
+
+- Research records and localized thesis summaries live in `src/data/research.js`.
+  Run `yarn test` after `yarn build` to check generated academic and social metadata.

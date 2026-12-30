@@ -181,9 +181,9 @@ export const CV = {
   ],
 
   education: [
-    { school: "Universitat Oberta de Catalunya", degree: "Master's, Cybersecurity & Privacy", period: "Sep 2022 — Jan 2025" },
+    { researchSlug: "kwif", period: { en: "Sep 2022 — Jan 2025", es: "sep 2022 — ene 2025" } },
     { school: "EDEM Escuela de Empresarios",      degree: "Executive MBA",                     period: "Oct 2022 — Sep 2023" },
-    { school: "Universitat Oberta de Catalunya",  degree: "Master's, Computer Engineering",    period: "Feb 2020 — Jan 2022" },
+    { researchSlug: "eson", period: { en: "Feb 2020 — Jan 2022", es: "feb 2020 — ene 2022" } },
     { school: "Universidad Argentina de la Empresa", degree: "Bachelor's, Computer Engineering", period: "2009 — 2014" }
   ],
 

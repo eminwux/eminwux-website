@@ -1,8 +1,11 @@
 import React from "react";
 import { CV } from "../data/cv";
 import { PROFILE, SOCIAL, STACK } from "../data/site";
+import { referenceCategories, researchReferences } from "../data/references";
+import { researchBySlug } from "../data/research";
 import { TerminalWindow, Prompt, Comment } from "../components/Terminal";
 import Milestones from "../components/Milestones";
+import PublicationList from "../components/PublicationList";
 import { book, homepage } from "../data/editorial";
 import Nav from "../components/Nav";
 import { LanguageProvider, useLanguage } from "../i18n/LanguageContext";
@@ -108,6 +111,16 @@ const Body = () => {
           </TerminalWindow>
         </div>
 
+        <section id="research" className="editorial-section" aria-labelledby="research-title">
+          <div className="section-top">
+            <div>
+              <p className="shell-command" aria-hidden="true"><span>$</span> ls ~/research</p>
+              <h2 id="research-title">{referenceCategories.research[lang]}</h2>
+            </div>
+          </div>
+          <PublicationList entries={researchReferences} lang={lang} />
+        </section>
+
         <section id="timeline" className="editorial-section" aria-labelledby="timeline-title">
           <div className="section-top">
             <div>
@@ -129,16 +142,28 @@ const Body = () => {
           </ul>
         </section>
 
-        <section style={{ marginTop: 32 }}>
+        <section id="education" style={{ marginTop: 32 }}>
           <SectionTitle n="02" label={t('about.education')} Icon={GraduationCap} />
-          <ul lang="en" style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 14 }}>
-            {CV.education.map((e, i) => (
-              <li key={i} data-testid={`about-edu-${i}`} className="card-term reveal" style={{ animationDelay: `${0.04 * i}s` }}>
-                <div style={{ color: "var(--fg)", fontSize: 15, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace", marginBottom: 4 }}>{e.degree}</div>
-                <div style={{ color: "var(--accent)", fontSize: 13 }}>{e.school}</div>
-                <div style={{ color: "var(--fg-mute)", fontSize: 12, marginTop: 4, fontFamily: "'JetBrains Mono', monospace" }}>{e.period}</div>
-              </li>
-            ))}
+          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 14 }}>
+            {CV.education.map((entry, i) => {
+              const work = researchBySlug[entry.researchSlug];
+              return (
+                <li key={i} lang={work ? undefined : "en"} data-testid={`about-edu-${i}`} className="card-term reveal" style={{ animationDelay: `${0.04 * i}s` }}>
+                  <div style={{ color: "var(--fg)", fontSize: 15, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace", marginBottom: 4 }}>
+                    {work ? (
+                      <a href={link(work.path)} className="link-u" data-analytics="publication_click">
+                        {work.degree.title[lang]} · {work.acronym} <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : entry.degree}
+                  </div>
+                  <div style={{ color: "var(--accent)", fontSize: 13 }}>{work?.organization ?? entry.school}</div>
+                  <div style={{ color: "var(--fg-mute)", fontSize: 12, marginTop: 4, fontFamily: "'JetBrains Mono', monospace" }}>
+                    {work ? entry.period[lang] : entry.period}
+                  </div>
+                  {work?.degree.award && <p className="muted text-sm mt-2">{work.degree.award[lang]}</p>}
+                </li>
+              );
+            })}
           </ul>
         </section>
 

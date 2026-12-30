@@ -9,9 +9,9 @@ const lang = routeLanguage(path);
 const alternates = routeAlternates(path);
 const title = lang === 'es' ? 'Contacto con Emiliano Spinella' : 'Contact Emiliano Spinella';
 const description = lang === 'es'
-  ? 'Contactá a Emiliano Spinella (eminwux) para hablar de infraestructura Linux, código abierto o documentales técnicos.'
-  : 'Contact Emiliano Spinella (eminwux) about Linux infrastructure, open-source collaboration or computing history documentaries.';
-const jsonLd = { '@type': 'ContactPage', name: title, about: personRef };
+  ? 'Contactá a Emiliano Spinella (eminwux) por correo o en GitHub, X, LinkedIn, YouTube e Instagram para hablar de Linux, código abierto o documentales.'
+  : 'Contact Emiliano Spinella (eminwux) by email or on GitHub, X, LinkedIn, YouTube and Instagram about Linux, open source or documentaries.';
+const jsonLd = { '@type': 'ContactPage', name: title, description, about: personRef };
 ---
 <BaseLayout {title} {description} {lang} {alternates} {jsonLd}>
   <ContactIsland {lang} {path} {alternates} {title} />

@@ -1,7 +1,7 @@
 import React from 'react';
-import { Github, Linkedin, Menu, Twitter, Youtube } from 'lucide-react';
+import { Github, Instagram, Linkedin, Menu, Twitter, Youtube } from 'lucide-react';
 import { HOME } from '../constants/testIds';
-import { SOCIAL } from '../data/site';
+import { SOCIAL, SOCIAL_PROFILE_LABELS } from '../data/site';
 import { localizedPath } from '../i18n/routes';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -16,10 +16,11 @@ const routes = [
 ];
 
 const socials = [
-  ['github', 'GitHub', Github, HOME.socialGithub],
-  ['twitter', 'X / Twitter', Twitter, HOME.socialTwitter],
-  ['linkedin', 'LinkedIn', Linkedin, HOME.socialLinkedin],
-  ['youtube', 'YouTube', Youtube, HOME.socialYoutube],
+  ['github', Github, HOME.socialGithub],
+  ['twitter', Twitter, HOME.socialTwitter],
+  ['linkedin', Linkedin, HOME.socialLinkedin],
+  ['youtube', Youtube, HOME.socialYoutube],
+  ['instagram', Instagram, HOME.socialInstagram],
 ];
 
 export default function Nav() {
@@ -52,7 +53,7 @@ export default function Nav() {
             return (
               <a key={locale} href={href} hrefLang={locale} lang={locale}
                 data-testid={`lang-${locale}`} aria-current={lang === locale ? 'true' : undefined}
-                aria-label={locale === 'en' ? 'English' : 'Español'}>{locale.toUpperCase()}</a>
+                aria-label={locale === 'en' ? 'EN English' : 'ES Español'}>{locale.toUpperCase()}</a>
             );
           })}
         </div>
@@ -67,9 +68,9 @@ export default function Nav() {
               </a>
             ))}
             <div className="nav-socials">
-              {socials.map(([key, label, Icon, testId]) => (
-                <a key={key} href={SOCIAL[key]} target="_blank" rel="noreferrer" aria-label={label}
-                  className="hover-glow" data-testid={testId}><Icon size={17} aria-hidden="true" /></a>
+              {socials.map(([key, Icon, testId]) => (
+                <a key={key} href={SOCIAL[key]} target="_blank" rel="noreferrer" aria-label={SOCIAL_PROFILE_LABELS[key]}
+                  className="hover-glow" data-testid={testId} data-analytics="contact_click"><Icon size={17} aria-hidden="true" /></a>
               ))}
             </div>
           </nav>
