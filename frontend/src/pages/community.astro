@@ -1,24 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CommunityIsland from '../islands/CommunityIsland.jsx';
+import { routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { websiteRef } from '../utils/structuredData.js';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'eminwux Community',
-  url: new URL('/community/', Astro.site).toString(),
-  description: 'Join the eminwux community on Discord to share ideas, ask questions, and discuss professional, academic, and hobby projects.',
-  isPartOf: {
-    '@type': 'WebSite',
-    name: 'eminwux',
-    url: new URL('/', Astro.site).toString(),
-  },
-};
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const title = lang === 'es' ? 'Comunidad' : 'Community';
+const description = lang === 'es'
+  ? 'Sumate a la comunidad de eminwux en Discord para compartir ideas, plantear preguntas y conversar sobre tus proyectos.'
+  : 'Join the eminwux community on Discord to share ideas, ask questions, and discuss professional, academic and hobby projects.';
+const jsonLd = { '@type': 'WebPage', name: title, isPartOf: websiteRef };
 ---
-<BaseLayout
-  title="Community"
-  description="Join the eminwux community on Discord to share ideas, ask questions, and discuss professional, academic, and hobby projects. Everyone is welcome."
-  jsonLd={jsonLd}
->
-  <CommunityIsland client:load />
+<BaseLayout {title} {description} {lang} {alternates} {jsonLd}>
+  <CommunityIsland {lang} {path} {alternates} />
 </BaseLayout>

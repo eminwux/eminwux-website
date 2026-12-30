@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from "react";
 import { TerminalWindow, Prompt } from "./Terminal";
+import { homepage } from "../data/editorial";
 import { PROFILE } from "../data/site";
 import { HOME } from "../constants/testIds";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -193,7 +194,7 @@ function reducer(state, action) {
 }
 
 const IdentityTerminal = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [state, dispatch] = useReducer(reducer, FINAL);
   const lineRef = useRef(null);
   const offsets = useRef(new Map());
@@ -206,7 +207,7 @@ const IdentityTerminal = () => {
   };
   const play = useCallback(() => {
     markSeen();
-    dispatch({ type: "start" });
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) dispatch({ type: "start" });
   }, []);
   const skip = useCallback(() => dispatch({ type: "skip" }), []);
 
@@ -311,16 +312,13 @@ const IdentityTerminal = () => {
   ].filter(Boolean).join(" ");
 
   return (
-    <section
-      id="top"
-      className="identity container-x"
+    <div
+      id="identity-animation"
+      className="identity"
       data-testid={HOME.identityTerminal}
       data-step={state.frame}
       data-mode={state.mode}
     >
-      <h1 className="sr-only">{`${PROFILE.name} — ${PROFILE.handle}`}</h1>
-      <p className="sr-only">{t("hero.tagline")}</p>
-
       <div className="identity-term" onClick={final ? undefined : skip}>
         <TerminalWindow title="zsh" path="~/eminwux" className="identity-win">
           <div className="identity-stage" aria-hidden="true">
@@ -336,7 +334,7 @@ const IdentityTerminal = () => {
 
             <div className="identity-tagline">
               <Prompt cmd="echo $TAGLINE" />
-              <div className="str">&quot;{t("hero.tagline")}&quot;</div>
+              <div className="str">&quot;{homepage[lang].tagline}&quot;</div>
             </div>
           </div>
 
@@ -368,7 +366,7 @@ const IdentityTerminal = () => {
           </div>
         </TerminalWindow>
       </div>
-    </section>
+    </div>
   );
 };
 

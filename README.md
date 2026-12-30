@@ -1,7 +1,6 @@
 # eminwux website
 
-The source for Emiliano Spinella's personal website, built with React, CRACO,
-and Tailwind CSS.
+The source for Emiliano Spinella's personal website, built with Astro, React, and Tailwind CSS.
 
 ## Development
 
@@ -23,7 +22,8 @@ cd frontend
 yarn build
 ```
 
-The generated static site is written to `frontend/build`.
+The production build generates static pages, the sitemap, and the Pagefind
+search index in `frontend/dist`. Run `yarn preview` from `frontend` to serve it locally.
 
 ## GitHub Pages
 

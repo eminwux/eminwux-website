@@ -1,41 +1,56 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeIsland from '../islands/HomeIsland.jsx';
+import { homepage } from '../data/editorial.js';
+import { routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { personRef, websiteRef } from '../utils/structuredData.js';
+
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const copy = homepage[lang];
+
+const entries = await getCollection('blog', ({ data }) => !data.draft);
+entries.sort((a, b) =>
+  b.data.date.valueOf() - a.data.date.valueOf() || Number(b.data.lang === lang) - Number(a.data.lang === lang)
+);
+
+const seen = new Set();
+const posts = [];
+for (const post of entries) {
+  const key = post.data.translationKey ?? post.slug;
+  if (seen.has(key)) continue;
+  seen.add(key);
+  const preferred = post.data.translationKey
+    ? entries.find((entry) => entry.data.translationKey === key && entry.data.lang === lang) ?? post
+    : post;
+  posts.push({
+    slug: preferred.slug,
+    title: preferred.data.title,
+    description: preferred.data.description,
+    lang: preferred.data.lang,
+    date: preferred.data.date.toISOString().slice(0, 10),
+  });
+  if (posts.length === 3) break;
+}
 
 const jsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'WebPage',
-  name: 'eminwux — Emiliano Spinella',
-  url: new URL('/', Astro.site).toString(),
-  description: 'Emiliano Spinella (eminwux) — Computer engineer building agent-native infrastructure (kukeon) and Terminal-as-Code tooling (sbsh). Linux & Unix storyteller.',
-  isPartOf: {
-    '@type': 'WebSite',
-    name: 'eminwux',
-    url: new URL('/', Astro.site).toString(),
-  },
-  about: {
-    '@type': 'Person',
-    name: 'Emiliano Spinella',
-    alternateName: ['eminwux', 'inwx'],
-    url: new URL('/', Astro.site).toString(),
-  },
+  name: copy.title,
+  description: copy.intro,
+  isPartOf: websiteRef,
+  about: personRef,
 };
 ---
-<BaseLayout
-  title="eminwux — Emiliano Spinella"
-  rawTitle
-  description="Emiliano Spinella (eminwux) — Computer engineer building agent-native infrastructure (kukeon) and Terminal-as-Code tooling (sbsh). Linux & Unix storyteller."
-  jsonLd={jsonLd}
->
+<BaseLayout title={copy.title} rawTitle description={copy.intro} lang={lang} alternates={alternates} jsonLd={jsonLd}>
   <script is:inline slot="head">
-    // First visit of the session, motion allowed: the identity terminal will
-    // animate, so keep its server-rendered final frame hidden until it does.
     try {
       if (sessionStorage.getItem('eminwux-intro-seen') !== '1' &&
           !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('intro-pending');
       }
-    } catch (e) { /* storage unavailable: show the final frame */ }
+    } catch {}
   </script>
-  <HomeIsland client:load />
+  <HomeIsland client:load {posts} {lang} {path} {alternates} />
 </BaseLayout>

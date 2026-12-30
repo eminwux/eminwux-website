@@ -1,24 +1,19 @@
-import React, { useEffect } from "react";
-import Nav from "../components/Nav";
-import Contact from "../components/Contact";
-import { LanguageProvider } from "../i18n/LanguageContext";
-import { ArrowLeft } from "lucide-react";
+import React from 'react';
+import Nav from '../components/Nav';
+import Contact from '../components/Contact';
+import { LanguageProvider } from '../i18n/LanguageContext';
 
-const Body = () => {
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+export default function ContactIsland({ title, ...locale }) {
   return (
-    <>
+    <LanguageProvider {...locale}>
       <Nav />
-      <main className="container-x" style={{ paddingTop: 32, paddingBottom: 96 }}>
-        <a href="/" className="link-u" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "var(--fg-dim)", fontSize: 13, textDecoration: "none", marginBottom: 22 }}>
-          <ArrowLeft size={14} /> cd ~
-        </a>
+      <main id="main-content" tabIndex={-1} className="container-x reading-page">
+        <header className="page-heading">
+          <p className="shell-command" aria-hidden="true"><span>$</span> cat ~/.contact</p>
+          <h1>{title}</h1>
+        </header>
         <Contact />
       </main>
-    </>
+    </LanguageProvider>
   );
-};
-
-export default function ContactIsland() {
-  return <LanguageProvider><Body /></LanguageProvider>;
 }

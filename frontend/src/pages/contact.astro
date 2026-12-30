@@ -1,24 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactIsland from '../islands/ContactIsland.jsx';
+import { routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { personRef } from '../utils/structuredData.js';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'ContactPage',
-  name: 'Contact Emiliano Spinella | eminwux',
-  url: new URL('/contact/', Astro.site).toString(),
-  description: 'Contact Emiliano Spinella (eminwux) — email, GitHub, X/Twitter, LinkedIn and YouTube.',
-  about: {
-    '@type': 'Person',
-    name: 'Emiliano Spinella',
-    url: new URL('/', Astro.site).toString(),
-  },
-};
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const title = lang === 'es' ? 'Contacto con Emiliano Spinella' : 'Contact Emiliano Spinella';
+const description = lang === 'es'
+  ? 'Contactá a Emiliano Spinella (eminwux) para hablar de infraestructura Linux, código abierto o documentales técnicos.'
+  : 'Contact Emiliano Spinella (eminwux) about Linux infrastructure, open-source collaboration or computing history documentaries.';
+const jsonLd = { '@type': 'ContactPage', name: title, about: personRef };
 ---
-<BaseLayout
-  title="Contact Emiliano Spinella"
-  description="Contact Emiliano Spinella (eminwux) — email, GitHub, X/Twitter, LinkedIn and YouTube."
-  jsonLd={jsonLd}
->
-  <ContactIsland client:load />
+<BaseLayout {title} {description} {lang} {alternates} {jsonLd}>
+  <ContactIsland {lang} {path} {alternates} {title} />
 </BaseLayout>

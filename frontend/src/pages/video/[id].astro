@@ -1,56 +1,157 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import VideoIsland from '../../islands/VideoIsland.jsx';
-import { VIDEOS } from '../../data/site.js';
-import {
-  VIDEO_THUMBNAIL_FALLBACK,
-  youtubeThumbnailCandidates,
-} from '../../utils/videoThumbnails.js';
-import {
-  assertValidVideoMetadata,
-  durationToIso8601,
-} from '../../utils/videoMetadata.js';
+import NavIsland from '../../islands/NavIsland.jsx';
+import ReferenceList from '../../components/ReferenceList.jsx';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import { VIDEOS, PROJECTS, SOCIAL } from '../../data/site.js';
+import { documentaryCopy, topics, videoNotes } from '../../data/documentaries.js';
+import { references } from '../../data/references.js';
+import { localizedPath } from '../../i18n/routes.js';
+import { personRef } from '../../utils/structuredData.js';
+import { VIDEO_THUMBNAIL_FALLBACK, youtubeThumbnailCandidates } from '../../utils/videoThumbnails.js';
+import { assertValidVideoMetadata, durationToIso8601 } from '../../utils/videoMetadata.js';
 
-export async function getStaticPaths() {
+export function getStaticPaths() {
   return VIDEOS.map((video) => {
     assertValidVideoMetadata(video);
-
-    return {
-      params: { id: video.id },
-      props: { video },
-    };
+    return { params: { id: video.id }, props: { video } };
   });
 }
 
-const { id } = Astro.params;
 const { video } = Astro.props;
-
-const description = video?.description?.slice(0, 200) ?? '';
-const lang = video?.lang === 'es' ? 'es' : 'en';
-const image = new URL(VIDEO_THUMBNAIL_FALLBACK, Astro.site).toString();
-const thumbnailUrls = youtubeThumbnailCandidates(video).map((candidate) =>
-  new URL(candidate, Astro.site).toString()
+const { id, title, description, duration, uploadDate } = video;
+const lang = video.lang === 'es' ? 'es' : 'en';
+const path = Astro.url.pathname;
+const copy = documentaryCopy[lang];
+const index = VIDEOS.findIndex((entry) => entry.id === id);
+const prev = VIDEOS[(index - 1 + VIDEOS.length) % VIDEOS.length];
+const next = VIDEOS[(index + 1) % VIDEOS.length];
+const catalog = localizedPath('/youtube/', lang);
+const breadcrumbs = [{ title: copy.title, href: catalog }, { title, href: path }];
+const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+const embedUrl = `https://www.youtube-nocookie.com/embed/${id}`;
+const thumbnailUrls = youtubeThumbnailCandidates(video)
+  .filter((candidate) => candidate !== VIDEO_THUMBNAIL_FALLBACK)
+  .map((candidate) => new URL(candidate, Astro.site).href);
+const notes = videoNotes[id];
+const educationalReferences = references.filter((reference) => reference.videoIds?.includes(id));
+const relatedVideos = VIDEOS
+  .filter((entry) => entry.id !== id)
+  .map((entry) => ({
+    entry,
+    score: videoNotes[entry.id]?.topics.filter((topic) => topic !== 'os' && notes.topics.includes(topic)).length ?? 0,
+  }))
+  .filter(({ score }) => score)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map(({ entry }) => entry);
+const relatedProjects = PROJECTS.filter((project) => notes.projectIds?.includes(project.id));
+const articles = await getCollection('blog', ({ data }) =>
+  !data.draft && (data.youtubeUrl === `https://youtu.be/${id}` || data.youtubeUrl === watchUrl)
 );
-
-const jsonLd = video ? {
-  '@context': 'https://schema.org',
+const jsonLd = uploadDate ? {
   '@type': 'VideoObject',
-  name: video.title,
+  '@id': new URL(`${path}#video`, Astro.site).href,
+  name: title,
   description,
   thumbnailUrl: thumbnailUrls,
-  uploadDate: video.uploadDate,
-  embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
-  ...(video.duration ? { duration: durationToIso8601(video.duration) } : {}),
+  uploadDate,
+  embedUrl,
+  ...(duration && { duration: durationToIso8601(duration) }),
   inLanguage: lang,
+  keywords: video.tags,
+  creator: personRef,
+  mainEntityOfPage: new URL(path, Astro.site).href,
 } : undefined;
 ---
-<BaseLayout
-  title={video?.title ?? id}
-  description={description}
-  image={image}
-  type="article"
-  lang={lang as 'en' | 'es'}
-  jsonLd={jsonLd}
->
-  <VideoIsland id={id} client:load />
+<BaseLayout {title} {description} image={thumbnailUrls[0] ?? VIDEO_THUMBNAIL_FALLBACK}
+  {lang} {breadcrumbs} {jsonLd} type="video.other">
+  <NavIsland {lang} {path} />
+  <main id="main-content" tabindex="-1" class="container-x reading-page">
+    <Breadcrumbs {lang} items={breadcrumbs} />
+    <PageHeading {title} command={`mpv https://youtu.be/${id}`} />
+    <div class="video-facts row-meta">
+      <span class="tag" lang={lang}>{lang === 'es' ? 'Español' : 'English'}</span>
+      {duration && <time datetime={durationToIso8601(duration)}>{duration}</time>}
+      {uploadDate && <time datetime={uploadDate}>{new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(uploadDate))}</time>}
+    </div>
+    <div class="win video-player" data-testid="video-player">
+      <div class="win-bar" aria-hidden="true"><span class="dot" style="background:#ff5f56"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span> mpv · {id}</div>
+      <iframe title={title} src={`${embedUrl}?rel=0`} loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+    <p class="video-description">{description}</p>
+    <ul class="topic-tags">
+      {notes.topics.map((topic) => <li><a href={`${catalog}#${topic}`} class="terminal-button">{topics[topic][lang]}</a></li>)}
+    </ul>
+    <div class="inline-actions">
+      <a href={watchUrl} class="terminal-button primary" target="_blank" rel="noreferrer" data-testid="video-youtube"
+        data-analytics="youtube_video_click" data-video-id={id}>{lang === 'es' ? 'Mirá en YouTube' : 'Watch on YouTube'} ↗</a>
+      <a href={`${SOCIAL.youtube}?sub_confirmation=1`} class="link-u editorial-action" target="_blank" rel="noreferrer"
+        data-analytics="youtube_subscribe_click" data-video-id={id}>{copy.subscribe} ↗</a>
+    </div>
+    {articles.length > 0 && (
+      <section class="editorial-section">
+        <div class="section-top"><h2>{copy.relatedArticles}</h2></div>
+        <ul class="resource-list">
+          {articles.map((post) => <li><a class="link-u" href={`/blog/${post.slug}/`} lang={post.data.lang}>{post.data.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+    {relatedVideos.length > 0 && (
+      <section class="editorial-section">
+        <div class="section-top"><h2>{copy.relatedVideos}</h2></div>
+        <ul class="resource-list">
+          {relatedVideos.map((entry) => (
+            <li><a class="link-u" href={`/video/${entry.id}/`} lang={entry.lang}
+              data-analytics="youtube_video_click" data-video-id={entry.id}>{entry.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {educationalReferences.length > 0 && (
+      <section class="editorial-section">
+        <div class="section-top"><h2>{copy.references}</h2></div>
+        <ReferenceList {lang} entries={educationalReferences} />
+      </section>
+    )}
+    {notes.bibliography?.length > 0 && (
+      <section class="editorial-section">
+        <div class="section-top"><h2>{copy.bibliography}</h2></div>
+        <ul class="resource-list">
+          {notes.bibliography.map((source) => <li><a class="link-u" href={source.url}>{source.title} ↗</a></li>)}
+        </ul>
+      </section>
+    )}
+    {notes.chapters?.length > 0 && (
+      <section class="editorial-section">
+        <div class="section-top"><h2>{copy.chapters}</h2></div>
+        <ol class="resource-list">
+          {notes.chapters.map(({ title: chapter, seconds }) => (
+            <li><a class="link-u" href={`${watchUrl}&t=${seconds}s`} data-analytics="youtube_video_click" data-video-id={id}>{chapter}</a></li>
+          ))}
+        </ol>
+      </section>
+    )}
+    {notes.transcript?.paragraphs.length > 0 && (
+      <section class="editorial-section" lang={notes.transcript.lang}>
+        <div class="section-top"><h2>{copy.transcript}</h2></div>
+        {notes.transcript.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </section>
+    )}
+    {relatedProjects.length > 0 && (
+      <section class="editorial-section">
+        <div class="section-top"><h2>{copy.projects}</h2></div>
+        <ul class="resource-list">
+          {relatedProjects.map((project) => <li><a class="link-u" href={localizedPath(`/projects/#${project.id}`, lang)}>{project.name}</a></li>)}
+        </ul>
+      </section>
+    )}
+    <nav class="video-neighbors" aria-label={lang === 'es' ? 'Videos anterior y siguiente' : 'Previous and next videos'}>
+      <a href={`/video/${prev.id}/`} class="link-u" lang={prev.lang} rel="prev" data-analytics="youtube_video_click" data-video-id={prev.id}>← {prev.title}</a>
+      <a href={`/video/${next.id}/`} class="link-u" lang={next.lang} rel="next" data-analytics="youtube_video_click" data-video-id={next.id}>{next.title} →</a>
+    </nav>
+  </main>
 </BaseLayout>

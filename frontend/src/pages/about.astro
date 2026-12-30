@@ -1,24 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AboutIsland from '../islands/AboutIsland.jsx';
+import { routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { personRef, websiteRef } from '../utils/structuredData.js';
 
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const title = lang === 'es' ? 'Sobre Emiliano Spinella' : 'About Emiliano Spinella';
+const description = lang === 'es'
+  ? 'Trayectoria, estudios y publicaciones de Emiliano Spinella, ingeniero informático, autor y creador de eminwux.'
+  : 'The career, education and publications of Emiliano Spinella, computer engineer, author and creator of eminwux.';
 const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'About Emiliano Spinella | eminwux',
-  url: new URL('/about/', Astro.site).toString(),
-  description: 'About Emiliano Spinella — Cloud Engineering Lead with 20+ years of experience in platform engineering, containers and GNU/Linux.',
-  about: {
-    '@type': 'Person',
-    name: 'Emiliano Spinella',
-    url: new URL('/', Astro.site).toString(),
-  },
+  '@type': 'ProfilePage',
+  name: title,
+  description,
+  mainEntity: personRef,
+  isPartOf: websiteRef,
 };
 ---
-<BaseLayout
-  title="About Emiliano Spinella"
-  description="About Emiliano Spinella — Cloud Engineering Lead with 20+ years of experience in platform engineering, containers and GNU/Linux."
-  jsonLd={jsonLd}
->
-  <AboutIsland client:load />
+<BaseLayout {title} {description} {lang} {alternates} {jsonLd}>
+  <AboutIsland {lang} {path} {alternates} />
 </BaseLayout>

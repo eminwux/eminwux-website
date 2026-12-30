@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NavIsland from '../islands/NavIsland.jsx';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageHeading from '../components/PageHeading.astro';
+import ReferenceList from '../components/ReferenceList.jsx';
+import { book, homepage } from '../data/editorial.js';
+import { references, referenceCategories } from '../data/references.js';
+import { localizedPath, routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { personRef, websiteRef } from '../utils/structuredData.js';
+
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const title = lang === 'es' ? 'Referencias' : 'References';
+const description = lang === 'es'
+  ? 'Material educativo que cita mi trabajo, entrevistas, contribuciones de código abierto y publicaciones técnicas.'
+  : 'Course material that cites my work, interviews, open-source contributions and technical publications.';
+const breadcrumbs = [{ title, href: path }];
+const jsonLd = { '@type': 'CollectionPage', name: title, about: personRef, isPartOf: websiteRef };
+---
+<BaseLayout {title} {description} {lang} {alternates} {breadcrumbs} {jsonLd}>
+  <NavIsland {lang} {path} {alternates} />
+  <main id="main-content" tabindex="-1" class="container-x reading-page">
+    <Breadcrumbs {lang} items={breadcrumbs} />
+    <PageHeading {title} {description} command="grep -r eminwux /world" />
+    <ul class="topic-tags category-links" aria-label={lang === 'es' ? 'Categorías' : 'Categories'}>
+      {Object.entries(referenceCategories).map(([category, label]) => (
+        <li><a href={`#${category}`} class="terminal-button">{label[lang]}</a></li>
+      ))}
+    </ul>
+    {Object.entries(referenceCategories).map(([category, label]) => (
+      <section class="editorial-section" aria-labelledby={category}>
+        <div class="section-top"><h2 id={category}>{label[lang]}</h2></div>
+        <ReferenceList {lang} entries={references.filter((reference) => reference.category === category)} />
+        {category === 'publications' && (
+          <a href={localizedPath(book.path, lang)} class="editorial-action link-u" data-analytics="publication_click">
+            {homepage[lang].bookAction} · <span lang="es">Redes GNU/Linux</span> ↗
+          </a>
+        )}
+      </section>
+    ))}
+  </main>
+</BaseLayout>

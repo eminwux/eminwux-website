@@ -1,0 +1,8 @@
+---
+const { title, command, description } = Astro.props;
+---
+<header class="page-heading">
+  <p class="shell-command" aria-hidden="true"><span>$</span> {command}</p>
+  <h1>{title}</h1>
+  {description && <p>{description}</p>}
+</header>
