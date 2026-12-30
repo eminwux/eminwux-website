@@ -61,6 +61,7 @@ const measurementId = 'G-Z1B7WDPT3W';
   type="button"
   class="cookie-settings"
   data-cookie-settings
+  hidden
   data-testid={COOKIES.settings}
   aria-haspopup="dialog"
   aria-controls="cookie-consent-dialog"
@@ -75,20 +76,52 @@ const measurementId = 'G-Z1B7WDPT3W';
     overflow: hidden;
   }
 
+  :global(html.cookie-dialog-open body) {
+    position: fixed;
+    top: var(--cookie-scroll-top);
+    inset-inline: 0;
+    width: 100%;
+  }
+
+  .cookie-dialog:not([open]) {
+    display: none;
+  }
+
   .cookie-dialog {
     width: min(560px, calc(100vw - 32px));
     max-width: none;
+    max-height: calc(100vh - 32px);
     max-height: calc(100dvh - 32px);
     padding: 0;
     color: var(--fg);
     background: transparent;
     border: 0;
-    overflow: visible;
+    overflow: auto;
+    overscroll-behavior: contain;
   }
 
   .cookie-dialog::backdrop {
     background: rgba(3, 5, 3, 0.78);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
+  }
+
+  .cookie-dialog[data-fallback][open] {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    padding: 16px;
+    background: rgba(3, 5, 3, 0.78);
+  }
+
+  .cookie-dialog[data-fallback] .cookie-window {
+    width: min(560px, 100%);
+    margin: auto;
+    flex-shrink: 0;
   }
 
   .cookie-window {
@@ -254,9 +287,13 @@ const measurementId = 'G-Z1B7WDPT3W';
     const dialog = document.getElementById('cookie-consent-dialog');
     const settingsButton = document.querySelector('[data-cookie-settings]');
 
-    if (!(dialog instanceof HTMLDialogElement) || !(settingsButton instanceof HTMLButtonElement)) {
-      return;
-    }
+    if (!dialog || !settingsButton) return;
+    const root = document.documentElement;
+    const accept = dialog.querySelector('[data-action="accept"]');
+    const reject = dialog.querySelector('[data-action="reject"]');
+    let currentChoice = null;
+    let scrollPosition;
+    let previousFocus;
 
     const measurementId = dialog.dataset.measurementId;
     const disableKey = `ga-disable-${measurementId}`;
@@ -279,19 +316,29 @@ const measurementId = 'G-Z1B7WDPT3W';
       }
     };
 
-    const readStorage = (key) => {
-      try {
-        return localStorage.getItem(key);
-      } catch {
-        return null;
+    const readConsent = () => {
+      for (const storage of ['sessionStorage', 'localStorage']) {
+        try {
+          const value = window[storage].getItem(STORAGE_KEY);
+          if (value === ACCEPTED || value === REJECTED) return value;
+        } catch {
+          // Some browser contexts block storage access.
+        }
       }
+      return currentChoice;
     };
 
-    const writeStorage = (key, value) => {
+    const saveConsent = (choice) => {
+      currentChoice = null;
       try {
-        localStorage.setItem(key, value);
+        localStorage.setItem(STORAGE_KEY, choice);
+        try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
       } catch {
-        // Consent still applies to the current page if storage is unavailable.
+        try {
+          sessionStorage.setItem(STORAGE_KEY, choice);
+        } catch {
+          currentChoice = choice;
+        }
       }
     };
 
@@ -347,7 +394,9 @@ const measurementId = 'G-Z1B7WDPT3W';
     };
 
     const deleteAnalyticsCookies = () => {
-      const names = document.cookie
+      let cookies;
+      try { cookies = document.cookie; } catch { return; }
+      const names = cookies
         .split(';')
         .map((cookie) => cookie.split('=')[0].trim())
         .filter((name) => name === '_ga' || name === '_gid' || name === '_gat' || name.startsWith('_ga_'));
@@ -357,7 +406,7 @@ const measurementId = 'G-Z1B7WDPT3W';
       names.forEach((name) => {
         domains.forEach((domain) => {
           const domainAttribute = domain ? `; Domain=${domain}` : '';
-          document.cookie = `${name}=; Max-Age=0; Path=/${domainAttribute}; SameSite=Lax`;
+          try { document.cookie = `${name}=; Max-Age=0; Path=/${domainAttribute}; SameSite=Lax`; } catch {}
         });
       });
     };
@@ -378,47 +427,98 @@ const measurementId = 'G-Z1B7WDPT3W';
     };
 
     const openDialog = () => {
+      if (dialog.hasAttribute('open')) return;
       applyLanguage();
-      if (!dialog.open) dialog.showModal();
+      scrollPosition = [window.scrollX, window.scrollY];
+      previousFocus = document.activeElement;
+      root.style.setProperty('--cookie-scroll-top', `${-scrollPosition[1]}px`);
+      root.classList.add('cookie-dialog-open');
+
+      try {
+        dialog.showModal();
+      } catch {
+        dialog.setAttribute('data-fallback', '');
+        dialog.setAttribute('aria-modal', 'true');
+        dialog.setAttribute('role', 'dialog');
+        dialog.setAttribute('open', '');
+        accept.focus();
+      }
+    };
+
+    const restoreScroll = () => {
+      if (dialog.hasAttribute('open') || !scrollPosition) return;
+      root.classList.remove('cookie-dialog-open');
+      root.style.removeProperty('--cookie-scroll-top');
+      previousFocus?.focus({ preventScroll: true });
+      window.scrollTo(...scrollPosition);
+      scrollPosition = undefined;
     };
 
     const closeDialog = () => {
-      if (dialog.open) dialog.close();
+      if (!dialog.hasAttribute('open')) return;
+      if (dialog.hasAttribute('data-fallback')) {
+        dialog.removeAttribute('open');
+        dialog.removeAttribute('data-fallback');
+        dialog.removeAttribute('aria-modal');
+        dialog.removeAttribute('role');
+        dialog.dispatchEvent(new Event('close'));
+      } else {
+        dialog.close();
+      }
+      restoreScroll();
     };
 
-    dialog.addEventListener('close', () => {
-      document.documentElement.classList.remove('cookie-dialog-open');
+    dialog.addEventListener('close', restoreScroll);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeDialog();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!dialog.matches('[data-fallback][open]')) return;
+      if (event.key === 'Escape') closeDialog();
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        (document.activeElement === accept ? reject : accept).focus();
+      }
     });
 
-    dialog.addEventListener('cancel', () => {
-      document.documentElement.classList.remove('cookie-dialog-open');
-    });
-
-    dialog.querySelector('[data-action="accept"]').addEventListener('click', () => {
-      writeStorage(STORAGE_KEY, ACCEPTED);
+    accept.addEventListener('click', () => {
+      saveConsent(ACCEPTED);
+      closeDialog();
       enableAnalytics();
-      closeDialog();
     });
 
-    dialog.querySelector('[data-action="reject"]').addEventListener('click', () => {
-      writeStorage(STORAGE_KEY, REJECTED);
+    reject.addEventListener('click', () => {
+      saveConsent(REJECTED);
+      closeDialog();
       disableAnalytics();
-      closeDialog();
     });
 
-    settingsButton.addEventListener('click', () => {
-      document.documentElement.classList.add('cookie-dialog-open');
-      openDialog();
-    });
+    settingsButton.addEventListener('click', openDialog);
+    settingsButton.hidden = false;
 
     window.addEventListener('eminwux:language-change', (event) => {
       applyLanguage(event.detail?.lang);
     });
 
+    const syncAnalytics = (choice) => {
+      if (choice === ACCEPTED) enableAnalytics();
+      else disableAnalytics();
+    };
+
     window.addEventListener('storage', (event) => {
       if (event.key !== STORAGE_KEY) return;
-      if (event.newValue === ACCEPTED) enableAnalytics();
-      if (event.newValue === REJECTED) disableAnalytics();
+      currentChoice = null;
+      syncAnalytics(readConsent());
+    });
+
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        // Recheck consent when Safari restores an existing document from its page cache.
+        const choice = readConsent();
+        if (choice) closeDialog();
+        syncAnalytics(choice);
+      }
     });
 
     const trackLink = (event) => {
@@ -450,15 +550,8 @@ const measurementId = 'G-Z1B7WDPT3W';
     document.addEventListener('auxclick', trackLink);
 
     applyLanguage();
-    const savedConsent = readStorage(STORAGE_KEY);
-    if (savedConsent === ACCEPTED) {
-      enableAnalytics();
-    } else {
-      disableAnalytics();
-      if (savedConsent !== REJECTED) {
-        document.documentElement.classList.add('cookie-dialog-open');
-        openDialog();
-      }
-    }
+    const savedConsent = readConsent();
+    syncAnalytics(savedConsent);
+    if (!savedConsent) openDialog();
   })();
 </script>

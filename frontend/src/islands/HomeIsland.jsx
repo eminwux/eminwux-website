@@ -95,7 +95,7 @@ function HomeBody({ posts }) {
               {posts.map((post) => (
                 <li key={post.slug} className="editorial-row">
                   <div className="row-meta">
-                    <time dateTime={post.date}>{new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(post.date))}</time>
+                    <time dateTime={post.date}>{post.dateLabel}</time>
                   </div>
                   <h3><a className="link-u" href={`/blog/${post.slug}/`} lang={post.lang}>{post.title}</a></h3>
                   <p lang={post.lang}>{post.description}</p>

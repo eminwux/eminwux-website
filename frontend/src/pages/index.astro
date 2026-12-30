@@ -18,6 +18,7 @@ entries.sort((a, b) =>
 
 const seen = new Set();
 const posts = [];
+const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' });
 for (const post of entries) {
   const key = post.data.translationKey ?? post.slug;
   if (seen.has(key)) continue;
@@ -31,6 +32,7 @@ for (const post of entries) {
     description: preferred.data.description,
     lang: preferred.data.lang,
     date: preferred.data.date.toISOString().slice(0, 10),
+    dateLabel: dateFormat.format(preferred.data.date),
   });
   if (posts.length === 3) break;
 }
@@ -44,13 +46,5 @@ const jsonLd = {
 };
 ---
 <BaseLayout title={copy.title} rawTitle description={copy.intro} lang={lang} alternates={alternates} jsonLd={jsonLd}>
-  <script is:inline slot="head">
-    try {
-      if (sessionStorage.getItem('eminwux-intro-seen') !== '1' &&
-          !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('intro-pending');
-      }
-    } catch {}
-  </script>
   <HomeIsland client:load {posts} {lang} {path} {alternates} />
 </BaseLayout>
