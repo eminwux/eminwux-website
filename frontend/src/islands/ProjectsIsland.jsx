@@ -46,6 +46,11 @@ function OtherProjects({ lang }) {
                     {isSpanish ? 'Investigación KWIF' : 'KWIF research'} <span aria-hidden="true">↗</span>
                   </a>
                 )}
+                {project.relatedReferenceId && (
+                  <a href={localizedPath(`/references/#${project.relatedReferenceId}`, lang)} className="editorial-action link-u">
+                    {isSpanish ? 'Contribución a SPIFFE Helper' : 'SPIFFE Helper contribution'} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
               </div>
             </article>
           );

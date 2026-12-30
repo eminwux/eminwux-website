@@ -13,7 +13,8 @@ export default function PublicationList({ entries, lang }) {
             {work.date && <time dateTime={work.date}>{work.date.slice(0, 4)}</time>}
           </div>
           <h3>
-            <a href={work.path ? localizedPath(work.path, lang) : work.url} className="link-u" data-analytics="publication_click">
+            <a href={work.path ? localizedPath(work.path, lang) : work.url ?? work.links?.find((link) => link.language === lang)?.url}
+              className="link-u" data-analytics="publication_click">
               <span lang={typeof work.title === 'string' ? work.language : undefined}>{referenceTitle(work, lang)}</span>
               {' '}<span aria-hidden="true">↗</span>
             </a>

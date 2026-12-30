@@ -67,7 +67,7 @@ export const research = [
       { title: 'federid/federid', url: federid.repo },
       { title: 'federid/helm-charts', url: federid.helmCharts },
     ],
-    relatedReferences: ['kubernetes'],
+    relatedReferences: ['kubernetes', 'spiffe-helper-jwt-svid'],
   },
   {
     id: 'eson-thesis',

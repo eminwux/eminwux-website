@@ -60,6 +60,11 @@ export default function TalksIsland(locale) {
                   {audioUrl && <a className="editorial-action link-u" href={audioUrl} data-analytics="appearance_audio_click" {...attrs}>
                     {es ? 'Escuchar podcast' : 'Listen to podcast'}{youtubeId && ' · iVoox'} ↗
                   </a>}
+                  {item.relatedReferenceId && (
+                    <a className="editorial-action link-u" href={localizedPath(`/references/#${item.relatedReferenceId}`, lang)}>
+                      {es ? 'Cobertura del foro' : 'Forum coverage'} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </article>

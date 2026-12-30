@@ -32,7 +32,7 @@ const jsonLd = { '@type': 'CollectionPage', name: title, about: personRef, isPar
     {Object.entries(referenceCategories).map(([category, label]) => (
       <section class="editorial-section" aria-labelledby={category}>
         <div class="section-top"><h2 id={category}>{label[lang]}</h2></div>
-        <ReferenceList {lang} entries={references.filter((reference) => reference.category === category)} />
+        <ReferenceList {lang} showRelated entries={references.filter((reference) => reference.category === category)} />
         {category === 'publications' && (
           <a href={localizedPath(book.path, lang)} class="editorial-action link-u" data-analytics="publication_click">
             {homepage[lang].bookAction} · <span lang="es">Redes GNU/Linux</span> ↗

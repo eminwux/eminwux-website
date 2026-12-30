@@ -50,6 +50,7 @@ export const appearances = [
     id: 'sddc', category: 'discussion', language: 'es', duration: '24:14',
     year: 2014, channel: cxo, event: '7º Foro Level 3 de Tecnología y Negocios',
     title: 'SDDC: Adiós a la dependencia del Hardware', youtubeId: 'kKdmsgGixTI',
+    relatedReferenceId: 'produ-level-3-forum',
     description: {
       en: 'Manuel Gimenez and I discuss how software-defined data centers reduce dependence on specific hardware.',
       es: 'Con Manuel Gimenez debatimos cómo los centros de datos definidos por software reducen la dependencia de hardware específico.',

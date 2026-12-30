@@ -14,6 +14,8 @@ export const publicationKinds = {
   draft: { en: 'Expired Internet-Draft', es: 'Internet-Draft vencido' },
   book: { en: 'Book', es: 'Libro' },
   article: { en: 'Article', es: 'Artículo' },
+  conference: { en: 'Conference appearance', es: 'Participación en conferencia' },
+  discussion: { en: 'Technical discussion', es: 'Discusión técnica' },
 };
 
 export const researchReferences = research.map((work) => ({
@@ -72,6 +74,20 @@ export const references = [
     url: 'https://dges-sal.infd.edu.ar/sitio/wp-content/uploads/2024/09/Res.-049-24-TS-en-Soporte-y-Mantenimiento-Informatico.pdf#page=40',
   },
   {
+    id: 'bitacora-bsd', category: 'education', language: 'es',
+    organization: 'Bitácora · santiagoencodigo',
+    title: { en: 'BSD in Foundations of Software Engineering', es: 'BSD en Fundamentos de Ingeniería de Software' },
+    description: {
+      en: 'This independent study guide recommends the BSD documentary as supplementary viewing in its operating systems section.',
+      es: 'Esta guía de estudio independiente recomienda el documental sobre BSD como material complementario en su sección de sistemas operativos.',
+    },
+    videoIds: ['RJYe_uRVJi4'],
+    url: 'https://github.com/santiagoencodigo/bitacora/blob/9ef37166fb4b27b731bc5341910cbc37f6bcc3aa/projects/06-fundamentos-ingenieria-software/README.md',
+    relatedLinks: [
+      { label: { en: 'BSD documentary', es: 'Documental sobre BSD' }, path: '/video/RJYe_uRVJi4/', localized: false },
+    ],
+  },
+  {
     id: 'ies-6012', category: 'education', featured: false, language: 'es', date: '2023',
     organization: 'Instituto de Educación Superior 6012, Argentina',
     title: 'Redes Informáticas I',
@@ -92,6 +108,20 @@ export const references = [
     },
     bookId: 'redes-gnu-linux',
     url: 'https://spc.conanp.gob.mx/spc_convocatorias/temarios_docs/80_Temarios%20Convocatoria%20Conanp_05-2012.pdf#page=15',
+  },
+  {
+    id: 'ipn-network-infrastructure', category: 'education', language: 'es', date: '2008',
+    organization: 'Instituto Politécnico Nacional, México',
+    title: 'Planificación e implementación de la infraestructura y servicios de red con Windows Server 2003 y Red Hat Enterprise 5 en la empresa Authorizador S.A.',
+    description: {
+      en: 'The engineering capstone by Gustavo Alberto Torres Beltrán and José Homero Valdovinos Toledo cites Redes GNU/Linux — Manual del Administrador by Emiliano Francisco Spinella in its bibliography (printed page 180).',
+      es: 'El proyecto terminal de ingeniería de Gustavo Alberto Torres Beltrán y José Homero Valdovinos Toledo cita Redes GNU/Linux — Manual del Administrador, de Emiliano Francisco Spinella, en su bibliografía (página impresa 180).',
+    },
+    bookId: 'redes-gnu-linux',
+    url: 'https://tesis.ipn.mx/bitstream/handle/123456789/5440/PLANIFICACIONEIMPLEM.pdf?sequence=1#page=184',
+    relatedLinks: [
+      { label: 'Redes GNU/Linux', path: '/books/redes-gnu-linux/' },
+    ],
   },
   {
     id: 'vermaden', category: 'media', featured: true, language: 'en', date: '2025-06-02',
@@ -145,6 +175,38 @@ export const references = [
     url: 'https://www.deperu.com/agenda/4-foro-level-3-de-tecnologia-y-negocios-n6064.html',
   },
   {
+    id: 'telam-internet-of-things', category: 'media', language: 'es', date: '2013-10',
+    organization: 'Rosario3 · La Gaceta',
+    title: { en: 'The emerging Internet of Things', es: 'El surgimiento de la internet de las cosas' },
+    description: {
+      en: 'Both outlets quote Emiliano Spinella, then a regional product manager at Level 3, on MQTT, embedded devices and the emerging Internet of Things. La Gaceta attributes the reporting to Télam.',
+      es: 'Ambos medios citan a Emiliano Spinella, entonces gerente regional de productos de Level 3, sobre MQTT, los dispositivos embebidos y el surgimiento de la internet de las cosas. La Gaceta atribuye la información a Télam.',
+    },
+    links: [
+      {
+        label: { en: 'Rosario3 (15 October 2013)', es: 'Rosario3 (15 de octubre de 2013)' },
+        url: 'https://www.rosario3.com/noticias/Hiperconectados-cada-persona-podria-contar-son-siete-dispositivos-20131015-0017.html',
+      },
+      {
+        label: { en: 'La Gaceta (16 October 2013)', es: 'La Gaceta (16 de octubre de 2013)' },
+        url: 'https://www.lagaceta.com.ar/nota/564174/tecnologia/internet-cosas-se-acerca-revolucion-lo-cotidiano.html',
+      },
+    ],
+  },
+  {
+    id: 'produ-level-3-forum', category: 'media', kind: 'conference', language: 'es', date: '2014-09-16',
+    organization: 'PRODU',
+    title: { en: 'Seventh Level 3 Technology and Business Forum', es: '7º Foro Level 3 de Tecnología y Negocios' },
+    description: {
+      en: 'PRODU names Emiliano Spinella among the speakers at the Buenos Aires forum on Software-Defined Everything.',
+      es: 'PRODU incluye a Emiliano Spinella entre los oradores del foro de Buenos Aires dedicado a Software-Defined Everything.',
+    },
+    url: 'https://www.produ.com/tecnologia/noticias/inicia-foro-de-tecnologia-y-negocios-de-level-3/',
+    relatedLinks: [
+      { label: { en: 'SDDC conference recording', es: 'Grabación de la charla sobre SDDC' }, path: '/talks/#sddc' },
+    ],
+  },
+  {
     id: 'lanzadera', category: 'media', featured: false, language: 'es',
     organization: 'Lanzadera', date: '2022-09-05',
     title: { en: 'Syndeno accelerator profile', es: 'Perfil de Syndeno en la aceleradora' },
@@ -165,10 +227,43 @@ export const references = [
     organization: 'Kubernetes',
     title: { en: 'Contribution to Kubernetes 1.32', es: 'Contribución a Kubernetes 1.32' },
     description: {
-      en: 'Pull request #126784 is credited in the Kubernetes 1.32 release notes.',
-      es: 'Las notas de la versión 1.32 de Kubernetes acreditan el pull request #126784.',
+      en: 'Pull request #126784 is credited in the Kubernetes 1.32 release notes. In September 2024, PR #127062 clarified the service account private-key flag and the warning about enabling the legacy controller.',
+      es: 'Las notas de la versión 1.32 de Kubernetes acreditan el pull request #126784. En septiembre de 2024, el PR #127062 aclaró la opción de clave privada para cuentas de servicio y la advertencia sobre la activación del controlador heredado.',
     },
     url: 'https://github.com/kubernetes/kubernetes/pull/126784',
+    links: [
+      { label: 'PR #127062', url: 'https://github.com/kubernetes/kubernetes/pull/127062' },
+    ],
+  },
+  {
+    id: 'spiffe-helper-jwt-svid', category: 'openSource', language: 'en', date: '2024-11',
+    organization: 'SPIFFE Helper',
+    title: { en: 'Support for additional JWT-SVID audiences', es: 'Compatibilidad con audiencias adicionales en JWT-SVID' },
+    description: {
+      en: 'Emiliano Spinella added support for additional audiences in JWT-SVIDs. The SPIFFE Helper v0.9.0 release notes credit his merged pull request.',
+      es: 'Emiliano Spinella agregó compatibilidad con audiencias adicionales en JWT-SVID. Las notas de SPIFFE Helper v0.9.0 acreditan su pull request integrado.',
+    },
+    url: 'https://github.com/spiffe/spiffe-helper/pull/213',
+    links: [
+      {
+        label: { en: 'v0.9.0 release notes', es: 'Notas de la versión v0.9.0' },
+        url: 'https://github.com/spiffe/spiffe-helper/releases/tag/v0.9.0',
+      },
+    ],
+    relatedLinks: [
+      { label: { en: 'KWIF research', es: 'Investigación KWIF' }, path: '/research/kwif/' },
+      { label: { en: 'federid project', es: 'Proyecto federid' }, path: '/projects/#federid' },
+    ],
+  },
+  {
+    id: 'kubernetes-sig-auth', category: 'openSource', kind: 'discussion', language: 'en', date: '2024-09-11',
+    organization: 'Kubernetes SIG Auth',
+    title: { en: 'OIDC authentication for private Kubernetes API access', es: 'Autenticación OIDC para acceder a APIs privadas de Kubernetes' },
+    description: {
+      en: 'The SIG Auth meeting notes record that Emiliano Spinella raised a question about using an OIDC-authenticated proxy to connect kubectl to private Kubernetes API endpoints.',
+      es: 'El acta de SIG Auth registra una consulta de Emiliano Spinella sobre el uso de un proxy con autenticación OIDC para conectar kubectl a endpoints privados de la API de Kubernetes.',
+    },
+    url: 'https://github.com/kubernetes/community/blob/fe52063599ddeecef8f13aaa405d5d382e87ba49/sig-auth/archive/meeting-notes-2024.md#sep-11-2024-1100am-pdt',
   },
   {
     id: 'eson', category: 'publications', featured: false, language: 'en', date: '2022-01-26',
@@ -205,6 +300,20 @@ export const references = [
         label: { en: 'Author archive', es: 'Archivo del autor' },
         url: 'https://opinion.infobae.com/emiliano-spinella/index.html',
       },
+    ],
+  },
+  {
+    id: 'ti-inside-internet-of-things', category: 'publications', kind: 'article', date: '2014-01-09',
+    organization: 'TI INSIDE',
+    title: { en: 'The Challenge of the Internet of Things', es: 'El desafío del Internet de las cosas' },
+    description: {
+      en: 'Emiliano Spinella writes about the infrastructure and interoperability challenges of connecting everyday objects to the internet.',
+      es: 'Emiliano Spinella escribe sobre los desafíos de infraestructura e interoperabilidad que plantea conectar objetos cotidianos a internet.',
+    },
+    links: [
+      { label: 'English', language: 'en', url: 'https://tiinside.com.br/en/09/01/2014/the-challenge-of-the-internet-of-things/' },
+      { label: 'Español', language: 'es', url: 'https://www.tiinside.com.br/es/09/01/2014/El-desaf%C3%ADo-del-Internet-de-las-cosas/' },
+      { label: 'Português', language: 'pt', url: 'https://tiinside.com.br/09/01/2014/o-desafio-da-internet-das-coisas/' },
     ],
   },
   {
