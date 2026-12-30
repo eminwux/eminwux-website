@@ -261,6 +261,7 @@ test('short viewports and browsers without newer sizing units retain usable cont
   expect(await name.evaluate((line) => parseFloat(getComputedStyle(line).fontSize))).toBeGreaterThan(40);
   await expect(page.locator('html')).not.toHaveClass(/cookie-dialog-open/);
   await page.locator('.nav-mobile summary').click();
-  await expect(page.locator('.nav-mobile nav')).toHaveCSS('max-height', '194px');
+  const menu = page.locator('.nav-mobile nav');
+  expect(await menu.evaluate((nav) => parseFloat(getComputedStyle(nav).maxHeight))).toBeCloseTo(194);
   await expect(page.getByTestId('nav-projects-mobile')).toBeVisible();
 });
