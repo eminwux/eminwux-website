@@ -63,6 +63,7 @@ const dateFmt = (d: Date, lang: 'en' | 'es') =>
         style="width: 100%; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 3px; padding: 12px 14px; color: var(--fg); font-family: 'JetBrains Mono', monospace; font-size: 13px;"
       />
       <div id="blog-search-results" aria-live="polite"
+        data-unavailable={lang === 'es' ? 'La búsqueda no está disponible. Podés explorar los artículos de abajo.' : 'Search is unavailable. You can browse the articles below.'}
         data-no-results={lang === 'es' ? 'Sin resultados. Probá con otra búsqueda.' : 'No results. Try another search.'} style="margin-top: 12px;"></div>
     </div>
 
@@ -220,41 +221,62 @@ const dateFmt = (d: Date, lang: 'en' | 'es') =>
       });
     });
 
-    // Pagefind search wiring (loaded only after build)
-    const initSearch = async () => {
-      const input = document.getElementById('blog-search') as HTMLInputElement | null;
-      const out = document.getElementById('blog-search-results');
-      if (!input || !out) return;
-      try {
-        // Hide dynamic import from Rollup so the build does not try to resolve it.
-        // The path resolves at runtime from the deployed /_pagefind/ directory.
-        const modulePath = '/_pagefind/pagefind.js';
+    // Pagefind is generated after Astro builds. Leave the static article list
+    // available while search loads or if the index cannot be fetched.
+    const input = document.querySelector<HTMLInputElement>('#blog-search');
+    const out = document.getElementById('blog-search-results');
+    if (input && out) {
+      const modulePath = '/_pagefind/pagefind.js';
+      const loadPagefind = async () => {
         const pagefind = await import(/* @vite-ignore */ modulePath);
         await pagefind.options({ baseUrl: '/' });
-        let lastQuery = '';
-        input.addEventListener('input', async () => {
-          const q = input.value.trim();
-          if (q === lastQuery) return;
-          lastQuery = q;
-          if (!q) { out.innerHTML = ''; return; }
-          const search = await pagefind.search(q);
-          const results = await Promise.all(search.results.slice(0, 10).map((r: any) => r.data()));
-          if (q !== lastQuery) return;
-          out.innerHTML = results.length === 0
-            ? '<div style="color: var(--fg-mute); font-size: 13px; padding: 8px 0;">'.concat(out.dataset.noResults ?? '', '</div>')
-            : results.map((r: any) => `
-                <div class="pagefind-ui__result">
-                  <a class="pagefind-ui__result-link" href="${r.url}">${r.meta?.title ?? r.url}</a>
-                  <div class="pagefind-ui__result-excerpt">${r.excerpt}</div>
-                </div>
-              `).join('');
-        });
-      } catch (err) {
-        // Pagefind index not available (dev mode) — silently degrade
-        // eslint-disable-next-line no-console
-        console.info('[blog] pagefind unavailable (dev mode)');
-      }
-    };
-    initSearch();
+        return pagefind;
+      };
+      let pagefind: ReturnType<typeof loadPagefind> | undefined;
+      let request = 0;
+
+      const updateSearch = async () => {
+        const query = input.value.trim();
+        const searchId = ++request;
+        out.replaceChildren();
+        if (!query) return;
+
+        try {
+          pagefind ??= loadPagefind().catch((error) => {
+            pagefind = undefined;
+            throw error;
+          });
+          const index = await pagefind;
+          const search = await index.search(query);
+          const results = await Promise.all(search.results.slice(0, 10).map((result: any) => result.data()));
+          if (searchId !== request) return;
+          if (!results.length) {
+            out.textContent = out.dataset.noResults ?? '';
+            return;
+          }
+          for (const result of results) {
+            const row = document.createElement('div');
+            row.className = 'pagefind-ui__result';
+            const link = document.createElement('a');
+            link.className = 'pagefind-ui__result-link';
+            link.href = result.url;
+            link.textContent = result.meta?.title ?? result.url;
+            const excerpt = document.createElement('div');
+            excerpt.className = 'pagefind-ui__result-excerpt';
+            // Pagefind supplies HTML with the matches marked up.
+            excerpt.innerHTML = result.excerpt;
+            row.append(link, excerpt);
+            out.append(row);
+          }
+        } catch {
+          if (searchId === request) out.textContent = out.dataset.unavailable ?? '';
+        }
+      };
+
+      input.addEventListener('input', updateSearch);
+      // Form controls can be restored after script startup on history traversal.
+      window.addEventListener('pageshow', updateSearch);
+      if (input.value) updateSearch();
+    }
   </script>
 </BaseLayout>

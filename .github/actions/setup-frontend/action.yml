@@ -1,0 +1,27 @@
+name: Install frontend dependencies
+description: Set up Node.js and install the locked frontend dependencies with a Yarn cache
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Enable Corepack and locate the Yarn cache
+      id: yarn
+      shell: bash
+      working-directory: frontend
+      run: |
+        corepack enable
+        echo "cache_dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@v4
+      with:
+        path: ${{ steps.yarn.outputs.cache_dir }}
+        key: yarn-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/yarn.lock') }}
+        restore-keys: yarn-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Install locked dependencies
+      shell: bash
+      working-directory: frontend
+      run: yarn install --frozen-lockfile

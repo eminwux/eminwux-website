@@ -1,0 +1,109 @@
+name: Cross-browser tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the tested build if running on main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-browser-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Production build and static tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-frontend
+      - name: Build the site and Pagefind index
+        run: yarn build
+      - name: Verify static output
+        run: yarn test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-site
+          path: frontend/dist
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+
+  browser:
+    name: Playwright (${{ matrix.project }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium-desktop
+            engine: chromium
+          - project: firefox-desktop
+            engine: firefox
+          - project: webkit-desktop
+            engine: webkit
+          - project: webkit-iphone
+            engine: webkit
+          - project: chromium-android
+            engine: chromium
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-frontend
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-site
+          path: frontend/dist
+      - name: Install browser and system dependencies
+        run: yarn playwright install --with-deps "${{ matrix.engine }}"
+      - name: Test production output
+        run: yarn test:browser --project="${{ matrix.project }}"
+      - name: Upload failure reports, screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.project }}-${{ github.run_attempt }}
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  required:
+    name: Cross-browser regression gate
+    needs: [build, browser]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the build and all five browser checks
+        env:
+          BUILD: ${{ needs.build.result }}
+          BROWSERS: ${{ needs.browser.result }}
+        run: test "$BUILD" = success && test "$BROWSERS" = success
+
+  deploy:
+    needs: required
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml

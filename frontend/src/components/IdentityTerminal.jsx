@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { TerminalWindow, Prompt } from "./Terminal";
 import { homepage } from "../data/editorial";
 import { PROFILE } from "../data/site";
@@ -7,6 +7,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 
 const SEEN_KEY = "eminwux-intro-seen";
 const CONSENT_DIALOG_ID = "cookie-consent-dialog";
+const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
 
 // ── The story, as data ───────────────────────────────────────────────
 // Each step belongs to a `frame` (1–8). When the last step of a frame has
@@ -196,6 +197,7 @@ function reducer(state, action) {
 const IdentityTerminal = () => {
   const { t, lang } = useLanguage();
   const [state, dispatch] = useReducer(reducer, FINAL);
+  const [ready, setReady] = useState(false);
   const lineRef = useRef(null);
   const offsets = useRef(new Map());
   const flipped = useRef(0);
@@ -207,7 +209,7 @@ const IdentityTerminal = () => {
   };
   const play = useCallback(() => {
     markSeen();
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) dispatch({ type: "start" });
+    if (!prefersReducedMotion()) dispatch({ type: "start" });
   }, []);
   const skip = useCallback(() => dispatch({ type: "skip" }), []);
 
@@ -216,19 +218,14 @@ const IdentityTerminal = () => {
   // when the cookie dialog covers the page, so the story waits for it to
   // close instead of playing behind it.
   useLayoutEffect(() => {
+    setReady(true);
     let seen = false;
-    let reduced = false;
-    try { seen = sessionStorage.getItem(SEEN_KEY) === "1"; } catch (e) { /* storage unavailable */ }
-    try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* no matchMedia */ }
-    const root = document.documentElement;
-    if (seen || reduced) {
-      root.classList.remove("intro-pending");
-      return undefined;
-    }
+    try { seen = sessionStorage.getItem(SEEN_KEY) === "1"; } catch { /* storage unavailable */ }
+    if (seen || prefersReducedMotion()) return undefined;
+
     const dialog = document.getElementById(CONSENT_DIALOG_ID);
-    if (!dialog || !dialog.open) {
+    if (!dialog?.hasAttribute("open")) {
       play();
-      root.classList.remove("intro-pending");
       return undefined;
     }
     const release = () => {
@@ -236,7 +233,6 @@ const IdentityTerminal = () => {
       dispatch({ type: "release" });
     };
     dispatch({ type: "hold" });
-    root.classList.remove("intro-pending");
     dialog.addEventListener("close", release, { once: true });
     return () => dialog.removeEventListener("close", release);
   }, [play]);
@@ -272,7 +268,7 @@ const IdentityTerminal = () => {
           const was = before.get(el.dataset.k);
           if (was == null) return;
           el.style.transition = "none";
-          if (el.dataset.leaving) {
+          if (el.hasAttribute("data-leaving")) {
             el.style.left = `${was}px`;
             el.style.opacity = "1";
           } else {
@@ -288,7 +284,7 @@ const IdentityTerminal = () => {
       }
     }
     const now = new Map();
-    letters.forEach((el) => { if (!el.dataset.leaving) now.set(el.dataset.k, el.offsetLeft); });
+    letters.forEach((el) => { if (!el.hasAttribute("data-leaving")) now.set(el.dataset.k, el.offsetLeft); });
     offsets.current = now;
   });
 
@@ -318,6 +314,7 @@ const IdentityTerminal = () => {
       data-testid={HOME.identityTerminal}
       data-step={state.frame}
       data-mode={state.mode}
+      data-ready={ready}
     >
       <div className="identity-term" onClick={final ? undefined : skip}>
         <TerminalWindow title="zsh" path="~/eminwux" className="identity-win">

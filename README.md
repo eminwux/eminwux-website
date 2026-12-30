@@ -25,17 +25,43 @@ yarn build
 The production build generates static pages, the sitemap, and the Pagefind
 search index in `frontend/dist`. Run `yarn preview` from `frontend` to serve it locally.
 
-## GitHub Pages
+## Cross-browser checks and GitHub Pages
 
-The [Deploy website to GitHub Pages](.github/workflows/deploy-pages.yml)
-workflow builds and publishes the frontend whenever a commit reaches `main`.
-It can also be started manually from the repository's **Actions** tab.
+[Cross-browser tests](.github/workflows/cross-browser-tests.yml) runs on every
+pull request to `main` and push to `main`. It builds the production site and
+Pagefind index once, runs the static-output suite, then tests that same artifact
+in five Playwright projects.
 
-The workflow builds the site for the domain root and includes the Pages CNAME
-file so assets and client-side routes work when hosted at:
+| Check | Configuration |
+| --- | --- |
+| Playwright (chromium-desktop) | Chromium desktop |
+| Playwright (firefox-desktop) | Firefox desktop |
+| Playwright (webkit-desktop) | Playwright WebKit desktop |
+| Playwright (webkit-iphone) | Playwright WebKit with the iPhone 13 device profile |
+| Playwright (chromium-android) | Chromium with the Pixel 7 device profile |
 
-<https://eminwux.com/>
+The build job appears as **Production build and static tests**. Require
+**Cross-browser regression gate** in branch protection for `main`. It passes
+only when the build, static suite and all five matrix jobs pass. Failing browser
+jobs upload their Playwright reports, screenshots and traces.
 
-The repository's Pages source must be set to **GitHub Actions** under
-**Settings > Pages**, with `eminwux.com` configured as the custom domain,
-before the first deployment.
+Successful pushes to `main` pass the tested artifact to the reusable
+[GitHub Pages workflow](.github/workflows/deploy-pages.yml). To deploy manually,
+run **Cross-browser tests** on `main` and select **Deploy the tested build if
+running on main**. The Pages source must be set to **GitHub Actions**, with
+`eminwux.com` configured as the custom domain.
+
+Run the production checks locally from `frontend`.
+
+```bash
+yarn install --frozen-lockfile
+yarn playwright install --with-deps chromium firefox webkit
+yarn build
+yarn test
+yarn test:browser
+```
+
+The build targets Safari and iOS Safari 15.4 and later alongside evergreen
+Chromium and Firefox. Playwright WebKit checks the rendering engine, and the
+iPhone profile sets mobile device parameters. Native Safari verification
+requires Safari on macOS and on an iPhone or an iOS Simulator.

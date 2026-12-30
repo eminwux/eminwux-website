@@ -5,6 +5,8 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
 
+const browserTargets = ['chrome107', 'edge107', 'firefox104', 'safari15.4', 'ios15.4'];
+
 export default defineConfig({
   site: 'https://eminwux.com',
   trailingSlash: 'ignore',
@@ -32,6 +34,8 @@ export default defineConfig({
       allowedHosts: true,
     },
     build: {
+      target: browserTargets,
+      cssTarget: browserTargets,
       rollupOptions: {
         external: [/^\/_pagefind\/.*/],
       },
