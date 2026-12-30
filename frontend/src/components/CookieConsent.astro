@@ -317,6 +317,8 @@ const measurementId = 'G-Z1B7WDPT3W';
     };
 
     const readConsent = () => {
+      // A choice made with writes blocked takes precedence over older storage values.
+      if (currentChoice) return currentChoice;
       for (const storage of ['sessionStorage', 'localStorage']) {
         try {
           const value = window[storage].getItem(STORAGE_KEY);
@@ -325,7 +327,7 @@ const measurementId = 'G-Z1B7WDPT3W';
           // Some browser contexts block storage access.
         }
       }
-      return currentChoice;
+      return null;
     };
 
     const saveConsent = (choice) => {

@@ -140,6 +140,21 @@ test('all browser storage and analytics may fail without blocking the site', asy
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('restoring a document preserves a newer choice when storage writes are blocked', async ({ page }) => {
+  await page.route(analyticsHost, (route) => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, 'accepted');
+    Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
+  }, storageKey);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-analytics-enabled', 'true');
+  await page.getByTestId('cookie-consent-settings').click();
+  await reject(page);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await expect(page.locator('html')).not.toHaveAttribute('data-analytics-enabled', 'true');
+  expect(await page.evaluate(() => window['ga-disable-G-Z1B7WDPT3W'])).toBe(true);
+});
+
 test('language links, sticky navigation, and history work on desktop and mobile', async ({ page }) => {
   await page.goto('/');
   await reject(page);
