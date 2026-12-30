@@ -252,3 +252,40 @@ for (const lang of ['en', 'es']) {
     assert.ok(page(`${prefix}/research/eson/`).includes(`href="${uoc.url}"`));
   });
 }
+
+test('agent discovery files, canonical metadata, sitemap and crawler access', () => {
+  const index = output('llms.txt');
+  const full = output('llms-full.txt');
+  assert.match(index, /Emiliano Spinella.*computer engineer, author and open-source developer/);
+  assert.match(index, /primary source/);
+  assert.match(index, /independent sources/);
+  for (const path of ['about/', 'projects/', 'research/kwif/', 'research/eson/', 'references/', 'contact/']) {
+    assert.ok(index.includes(`${site}/${path}`));
+    assert.ok(full.includes(`Source: ${site}/${path}`));
+  }
+  for (const match of index.matchAll(/\]\((https:\/\/eminwux\.com\/[^)]+)\)/g)) {
+    const path = new URL(match[1]).pathname.slice(1);
+    assert.ok(output(path.endsWith('/') ? `${path}index.html` : path), match[1]);
+  }
+  assert.match(full, /Premio Extraordinario for overall performance in the master’s degree/);
+  assert.match(full, /Matrícula de Honor\s+\(highest academic distinction for the thesis\)/);
+  assert.match(full, /Source: https:\/\/eminwux\.com\/blog\/chroot-false-root\//);
+  assert.match(full, /```/);
+  const robots = output('robots.txt');
+  assert.match(robots, /User-agent: \*\s+Allow: \//i);
+  assert.doesNotMatch(robots, /Disallow:\s*\//i);
+  assert.match(robots, /Sitemap: https:\/\/eminwux\.com\/sitemap-index\.xml/);
+  assert.match(output('sitemap-index.xml'), /https:\/\/eminwux\.com\/sitemap-0\.xml/);
+  const sitemap = output('sitemap-0.xml');
+  for (const path of ['/', '/about/', '/projects/', '/references/', '/research/kwif/']) {
+    const html = page(path);
+    assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`));
+    assert.ok(html.includes(`<link rel="canonical" href="${site}${path}"`));
+    assert.match(html, /<title>[^<]+<\/title>/);
+    assert.match(html, /<meta name="description" content="[^"]+"/);
+    const graph = schema(html);
+    assert.ok(graph.some(node => node['@type'] === 'Person' && node.name === 'Emiliano Spinella'));
+    assert.ok(graph.some(node => node['@type'] === 'WebSite' && node.url === `${site}/`));
+    assert.match(html, /<main\b/);
+  }
+});
