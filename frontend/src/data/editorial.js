@@ -32,7 +32,13 @@ export const milestones = [
   { year: 2024, en: 'Contributed to Kubernetes', es: 'Contribuí a Kubernetes', href: referenceById.kubernetes.url },
   degreeMilestone(researchBySlug.kwif),
   { year: 2025, en: 'Expanded technical documentary production', es: 'Amplié la producción de documentales técnicos', href: '/youtube/' },
-  { year: 2026, en: 'Developing Kukeon and sbsh', es: 'Desarrollo de Kukeon y sbsh', href: '/projects/' },
+  {
+    year: 2026,
+    en: 'Developing Kukeon and sbsh',
+    es: 'Desarrollo de Kukeon y sbsh',
+    href: '/projects/',
+    homepage: { en: 'Developing kukeon and sbsh', es: 'Desarrollo de kukeon y sbsh' },
+  },
 ];
 
 export const homepage = {

@@ -37,6 +37,7 @@ export const PROJECTS = [
   {
     id: 'kukeon',
     name: 'Kukeon',
+    compactName: 'kukeon',
     url: 'https://kukeon.io',
     repo: 'https://github.com/eminwux/kukeon',
     screenshot: '/projects/kukeon-workbench.png',
