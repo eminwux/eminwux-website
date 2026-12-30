@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { research } from '../src/data/research.js';
 import { referenceById } from '../src/data/references.js';
@@ -85,5 +86,50 @@ for (const prefix of ['', '/es']) {
     const graph = schema(html);
     assert.ok(graph.find((node) => node['@type'] === 'Person').sameAs.includes(SOCIAL.instagram));
     assert.match(graph.find((node) => node['@type'] === 'ContactPage').description, /Instagram/);
+  });
+}
+
+
+const fragments = new URL('../dist/_pagefind/fragment/', import.meta.url);
+const indexed = readdirSync(fragments).map(file =>
+  JSON.parse(gunzipSync(readFileSync(new URL(file, fragments))).toString().replace(/^pagefind_dcd/, ''))
+);
+
+for (const prefix of ['', '/es']) {
+  const path = prefix + '/talks/';
+  test(`${path} includes six distinct guest appearances and both podcast links`, () => {
+    const html = page(path);
+    const ids = ['fcS99wMWYeY', '-MnYnrGe1aE', 'kKdmsgGixTI', 'vkRlEnSsk-Q', 'puYv_SIQogc'];
+    const articles = [...html.matchAll(/<article .*?<\/article>/gs)].map(match => match[0]);
+    assert.equal(articles.length, 6);
+    assert.equal(new Set(articles.map(row => row.match(/id="([^"]+)"/)[1])).size, 6);
+    assert.match(articles[0], /Unix con Emiliano Spinella/);
+    assert.doesNotMatch(articles[0], /youtube|ytimg|<img|<iframe|data-video-id/i);
+    assert.doesNotMatch(html, /<iframe/);
+    const list = schema(html).find(node => node['@type'] === 'ItemList').itemListElement;
+    assert.equal(list.length, 6);
+    assert.equal(list[0].item['@type'], 'AudioObject');
+    for (const [index, id] of ids.entries()) {
+      const url = 'https://www.youtube.com/watch?v=' + id;
+      assert.ok(articles[index + 1].includes('href="' + url + '"'));
+      assert.ok(articles[index + 1].includes('/vi/' + id + '/'));
+      const video = list[index + 1].item;
+      assert.equal(video['@type'], 'VideoObject');
+      assert.equal(video.url, url);
+      assert.deepEqual(video.contributor, personRef);
+      assert.ok(video.publisher.name);
+      assert.equal(video.uploadDate, undefined);
+    }
+    const refs = page(prefix + '/references/');
+    for (const [index, id] of ['codeadores', 'discovering-tech-stories'].entries()) {
+      assert.equal(refs.split('id="' + id + '"').length, 2);
+      const url = referenceById[id].url;
+      assert.ok(refs.includes(url));
+      assert.ok(articles[index].includes(url));
+    }
+    assert.ok(html.includes(prefix ? 'Charlas y entrevistas' : 'Talks &amp; Interviews'));
+    assert.ok(output('sitemap-0.xml').includes(site + path));
+    assert.ok(indexed.some(entry => entry.url === path && entry.content.includes('Telefé Rosario')));
+    assert.equal(page(prefix + '/').split('data-analytics="appearance_click"').length, 4);
   });
 }

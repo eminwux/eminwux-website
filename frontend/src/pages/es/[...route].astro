@@ -1,4 +1,5 @@
 ---
+import Talks from '../talks.astro';
 import Home from '../index.astro';
 import About from '../about.astro';
 import Projects from '../projects.astro';
@@ -12,7 +13,7 @@ import ResearchPage from '../../components/ResearchPage.astro';
 import { research } from '../../data/research.js';
 
 export function getStaticPaths() {
-  const standardPaths = [undefined, 'about', 'projects', 'youtube', 'community', 'contact', 'blog', 'references', 'books/redes-gnu-linux']
+  const standardPaths = [undefined, 'about', 'projects', 'youtube', 'talks', 'community', 'contact', 'blog', 'references', 'books/redes-gnu-linux']
     .map((route) => ({ params: { route }, props: { work: undefined } }));
   return [
     ...standardPaths,
@@ -24,6 +25,7 @@ const pages = {
   about: About,
   projects: Projects,
   youtube: YouTube,
+  talks: Talks,
   community: Community,
   contact: Contact,
   blog: Blog,
