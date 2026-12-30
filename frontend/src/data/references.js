@@ -15,7 +15,6 @@ export const publicationKinds = {
   book: { en: 'Book', es: 'Libro' },
   article: { en: 'Article', es: 'Artículo' },
   conference: { en: 'Conference appearance', es: 'Participación en conferencia' },
-  discussion: { en: 'Technical discussion', es: 'Discusión técnica' },
 };
 
 export const researchReferences = research.map((work) => ({
@@ -254,16 +253,6 @@ export const references = [
       { label: { en: 'KWIF research', es: 'Investigación KWIF' }, path: '/research/kwif/' },
       { label: { en: 'federid project', es: 'Proyecto federid' }, path: '/projects/#federid' },
     ],
-  },
-  {
-    id: 'kubernetes-sig-auth', category: 'openSource', kind: 'discussion', language: 'en', date: '2024-09-11',
-    organization: 'Kubernetes SIG Auth',
-    title: { en: 'OIDC authentication for private Kubernetes API access', es: 'Autenticación OIDC para acceder a APIs privadas de Kubernetes' },
-    description: {
-      en: 'The SIG Auth meeting notes record that Emiliano Spinella raised a question about using an OIDC-authenticated proxy to connect kubectl to private Kubernetes API endpoints.',
-      es: 'El acta de SIG Auth registra una consulta de Emiliano Spinella sobre el uso de un proxy con autenticación OIDC para conectar kubectl a endpoints privados de la API de Kubernetes.',
-    },
-    url: 'https://github.com/kubernetes/community/blob/fe52063599ddeecef8f13aaa405d5d382e87ba49/sig-auth/archive/meeting-notes-2024.md#sep-11-2024-1100am-pdt',
   },
   {
     id: 'eson', category: 'publications', featured: false, language: 'en', date: '2022-01-26',
