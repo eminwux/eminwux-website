@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import Nav from "../components/Nav";
 import { TerminalWindow, Prompt, Comment } from "../components/Terminal";
 import { LanguageProvider, useLanguage } from "../i18n/LanguageContext";
@@ -33,6 +33,7 @@ const DiscordLink = ({ children, testId }) => {
   return (
     <a
       href={COMMUNITY.discord}
+      data-analytics="discord_join_click"
       target="_blank"
       rel="noopener noreferrer"
       data-testid={testId}
@@ -62,9 +63,8 @@ const DiscordLink = ({ children, testId }) => {
 };
 
 const CommunityBody = () => {
-  const { t } = useLanguage();
+  const { t, link } = useLanguage();
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   const audiences = [
     { key: "professional", Icon: Briefcase },
@@ -81,9 +81,9 @@ const CommunityBody = () => {
   return (
     <>
       <Nav />
-      <main className="container-x" style={{ paddingTop: 32, paddingBottom: 96, maxWidth: 1040 }}>
+      <main id="main-content" tabIndex={-1} className="container-x" style={{ paddingTop: 32, paddingBottom: 96, maxWidth: 1040 }}>
         <a
-          href="/"
+          href={link("/")}
           className="link-u"
           style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "var(--fg-dim)", fontSize: 13, textDecoration: "none", marginBottom: 22 }}
         >
@@ -163,6 +163,6 @@ const CommunityBody = () => {
   );
 };
 
-export default function CommunityIsland() {
-  return <LanguageProvider><CommunityBody /></LanguageProvider>;
+export default function CommunityIsland(locale) {
+  return <LanguageProvider {...locale}><CommunityBody /></LanguageProvider>;
 }

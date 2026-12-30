@@ -23,15 +23,15 @@ export const durationToIso8601 = (duration) => {
 };
 
 export const assertValidVideoMetadata = (video) => {
-  for (const field of ['id', 'title', 'description', 'uploadDate']) {
+  for (const field of ['id', 'title', 'description']) {
     if (typeof video?.[field] !== 'string' || video[field].trim() === '') {
       throw new Error(`Video ${video?.id ?? '<unknown>'} is missing ${field}`);
     }
   }
 
   if (
-    !ISO_DATE_TIME_WITH_TIMEZONE.test(video.uploadDate)
-    || Number.isNaN(Date.parse(video.uploadDate))
+    video.uploadDate != null &&
+    (!ISO_DATE_TIME_WITH_TIMEZONE.test(video.uploadDate) || Number.isNaN(Date.parse(video.uploadDate)))
   ) {
     throw new Error(`Video ${video.id} has an invalid uploadDate: ${video.uploadDate}`);
   }

@@ -1,25 +1,19 @@
-import React, { useEffect } from "react";
-import Nav from "../components/Nav";
-import Projects from "../components/Projects";
-import { LanguageProvider, useLanguage } from "../i18n/LanguageContext";
-import { ArrowLeft } from "lucide-react";
+import React from 'react';
+import Nav from '../components/Nav';
+import Projects from '../components/Projects';
+import { LanguageProvider } from '../i18n/LanguageContext';
 
-const Body = () => {
-  const { t } = useLanguage();
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+export default function ProjectsIsland({ title, ...locale }) {
   return (
-    <>
+    <LanguageProvider {...locale}>
       <Nav />
-      <main className="container-x" style={{ paddingTop: 32, paddingBottom: 96 }}>
-        <a href="/" className="link-u" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "var(--fg-dim)", fontSize: 13, textDecoration: "none", marginBottom: 22 }}>
-          <ArrowLeft size={14} /> {t('about.back')}
-        </a>
+      <main id="main-content" tabIndex={-1} className="container-x reading-page wide-page">
+        <header className="page-heading">
+          <p className="shell-command" aria-hidden="true"><span>$</span> ls -la ~/projects</p>
+          <h1>{title}</h1>
+        </header>
         <Projects />
       </main>
-    </>
+    </LanguageProvider>
   );
-};
-
-export default function ProjectsIsland() {
-  return <LanguageProvider><Body /></LanguageProvider>;
 }

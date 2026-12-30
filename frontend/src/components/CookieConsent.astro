@@ -249,7 +249,6 @@ const measurementId = 'G-Z1B7WDPT3W';
 <script is:inline>
   (() => {
     const STORAGE_KEY = 'eminwux-cookie-consent-v1';
-    const LANGUAGE_KEY = 'eminwux-lang';
     const ACCEPTED = 'accepted';
     const REJECTED = 'rejected';
     const dialog = document.getElementById('cookie-consent-dialog');
@@ -297,8 +296,6 @@ const measurementId = 'G-Z1B7WDPT3W';
     };
 
     const getLanguage = () => {
-      const stored = readStorage(LANGUAGE_KEY);
-      if (stored === 'en' || stored === 'es') return stored;
       const documentLanguage = document.documentElement.lang.split('-')[0].toLowerCase();
       if (documentLanguage === 'en' || documentLanguage === 'es') return documentLanguage;
       return navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en';
@@ -419,11 +416,28 @@ const measurementId = 'G-Z1B7WDPT3W';
     });
 
     window.addEventListener('storage', (event) => {
-      if (event.key === LANGUAGE_KEY) applyLanguage();
       if (event.key !== STORAGE_KEY) return;
       if (event.newValue === ACCEPTED) enableAnalytics();
       if (event.newValue === REJECTED) disableAnalytics();
     });
+
+    const trackLink = (event) => {
+      if (event.defaultPrevented || document.documentElement.dataset.analyticsEnabled !== 'true') return;
+      if (event.type === 'auxclick' && event.button !== 1) return;
+      const link = event.target instanceof Element ? event.target.closest('a[data-analytics]') : null;
+      if (!link || typeof window.gtag !== 'function') return;
+
+      const { analytics, projectName, videoId, referenceName } = link.dataset;
+      window.gtag('event', analytics, {
+        destination_url: link.href,
+        page_location: window.location.href,
+        ...(projectName && { project_name: projectName }),
+        ...(videoId && { video_id: videoId }),
+        ...(referenceName && { reference_name: referenceName })
+      });
+    };
+    document.addEventListener('click', trackLink);
+    document.addEventListener('auxclick', trackLink);
 
     applyLanguage();
     const savedConsent = readStorage(STORAGE_KEY);

@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import { routeAlternates, routeLanguage } from '../../i18n/routes.js';
+import { personRef, websiteRef } from '../../utils/structuredData.js';
 import NavIsland from '../../islands/NavIsland.jsx';
 import { getCollection } from 'astro:content';
 
@@ -9,13 +12,21 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
 
 const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
 const langs = Array.from(new Set(posts.map((p) => p.data.lang))).sort();
-const blogUrl = new URL('/blog/', Astro.site).toString();
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const title = lang === 'es' ? 'Artículos' : 'Articles';
+const description = lang === 'es'
+  ? 'Artículos de Emiliano Spinella sobre Linux, Unix, contenedores, terminales e historia de la computación.'
+  : 'Articles by Emiliano Spinella on Linux, Unix, containers, terminals and the history of computing.';
+const blogUrl = new URL(path, Astro.site).toString();
 const jsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: 'Blog | eminwux',
+  name: title,
   url: blogUrl,
-  description: 'Writings on Linux, Unix, containers, terminals and the history of the systems we use every day — by Emiliano Spinella.',
+  description,
+  author: personRef,
+  isPartOf: websiteRef,
   mainEntity: {
     '@type': 'ItemList',
     itemListOrder: 'https://schema.org/ItemListOrderDescending',
@@ -30,61 +41,47 @@ const jsonLd = {
 };
 
 const dateFmt = (d: Date, lang: 'en' | 'es') =>
-  d.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
+  d.toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-US', {
     year: 'numeric',
     month: 'short',
     day: '2-digit',
   });
 ---
-<BaseLayout
-  title="Blog"
-  description="Writings on Linux, Unix, containers, terminals and the history of the systems we use every day — by Emiliano Spinella."
-  jsonLd={jsonLd}
->
-  <NavIsland client:load />
-
-  <main class="container-x" style="padding-top: 32px; padding-bottom: 96px; max-width: 980px;">
-    <div class="reveal" style="margin-bottom: 28px;">
-      <div class="section-h">
-        <span style="color: var(--accent)">$</span>
-        <span>ls -la ~/blog · find . -name '*.md'</span>
-      </div>
-      <h1 style="font-family: 'JetBrains Mono', monospace; font-size: clamp(28px, 4vw, 40px); font-weight: 700; color: var(--fg); margin: 0 0 8px 0;">
-        <span style="color: var(--accent)">~/</span>blog
-      </h1>
-      <p style="color: var(--fg-dim); font-size: 14px; margin: 0; font-family: 'IBM Plex Mono', monospace;">
-        Notes on Linux, Unix, containers, terminals and the long, weird history of computing.
-      </p>
-    </div>
+<BaseLayout {title} {description} {lang} {alternates} {jsonLd}>
+  <NavIsland {lang} {path} {alternates} />
+  <main id="main-content" tabindex="-1" class="container-x reading-page">
+    <PageHeading {title} {description} command="ls -lt ~/blog" />
 
     {/* Search input — Pagefind UI mounts here */}
     <div class="reveal" style="margin: 28px 0 24px;">
       <input
         id="blog-search"
         type="search"
+        aria-label={lang === 'es' ? 'Buscar artículos' : 'Search articles'}
         placeholder="$ grep -ri 'query' ~/blog/"
         data-testid="blog-search-input"
-        style="width: 100%; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 3px; padding: 12px 14px; color: var(--fg); font-family: 'JetBrains Mono', monospace; font-size: 13px; outline: none;"
+        style="width: 100%; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 3px; padding: 12px 14px; color: var(--fg); font-family: 'JetBrains Mono', monospace; font-size: 13px;"
       />
-      <div id="blog-search-results" style="margin-top: 12px;"></div>
+      <div id="blog-search-results" aria-live="polite"
+        data-no-results={lang === 'es' ? 'Sin resultados. Probá con otra búsqueda.' : 'No results. Try another search.'} style="margin-top: 12px;"></div>
     </div>
 
     {/* Filters */}
     {posts.length > 0 && (
       <div class="reveal" style="margin-bottom: 28px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-          <span style="color: var(--fg-mute); font-size: 11px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase;">lang:</span>
-          <button class="blog-filter-lang active" data-lang="all" data-testid="filter-lang-all" type="button">all</button>
+          <span style="color: var(--fg-mute); font-size: 11px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase;">{lang === 'es' ? 'Idioma' : 'Language'}</span>
+          <button class="blog-filter-lang active" data-lang="all" aria-pressed="true" data-testid="filter-lang-all" type="button">{lang === 'es' ? 'Todo' : 'All'}</button>
           {langs.map((l) => (
-            <button class="blog-filter-lang" data-lang={l} data-testid={`filter-lang-${l}`} type="button">{l}</button>
+            <button class="blog-filter-lang" data-lang={l} aria-pressed="false" data-testid={`filter-lang-${l}`} type="button">{l}</button>
           ))}
         </div>
         {allTags.length > 0 && (
           <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-            <span style="color: var(--fg-mute); font-size: 11px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase;">tag:</span>
-            <button class="blog-filter-tag active" data-tag="all" data-testid="filter-tag-all" type="button">all</button>
+            <span style="color: var(--fg-mute); font-size: 11px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase;">{lang === 'es' ? 'Etiquetas' : 'Tags'}</span>
+            <button class="blog-filter-tag active" data-tag="all" aria-pressed="true" data-testid="filter-tag-all" type="button">{lang === 'es' ? 'Todo' : 'All'}</button>
             {allTags.map((tag) => (
-              <button class="blog-filter-tag" data-tag={tag} data-testid={`filter-tag-${tag}`} type="button">{tag}</button>
+              <button class="blog-filter-tag" data-tag={tag} aria-pressed="false" data-testid={`filter-tag-${tag}`} type="button">{tag}</button>
             ))}
           </div>
         )}
@@ -98,7 +95,7 @@ const dateFmt = (d: Date, lang: 'en' | 'es') =>
           <span style="color: var(--accent)">$</span> find ~/blog -name '*.mdx'
         </div>
         <div style="color: var(--fg-dim); font-size: 14px;">
-          0 entries · stay tuned.
+          {lang === 'es' ? 'Todavía no hay artículos.' : 'No articles yet.'}
         </div>
       </div>
     ) : (
@@ -111,7 +108,7 @@ const dateFmt = (d: Date, lang: 'en' | 'es') =>
             data-tags={post.data.tags.join(',')}
             style={`animation-delay: ${0.04 * i}s;`}
           >
-            <a href={`/blog/${post.slug}`} class="card-term" style="display: block; text-decoration: none;">
+            <a href={`/blog/${post.slug}/`} lang={post.data.lang} class="card-term" style="display: block; text-decoration: none;">
               <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 6px;">
                 <span class="tag" style="border-color: var(--accent); color: var(--accent);">● {post.data.lang}</span>
                 <span style="color: var(--fg-mute); font-size: 12px; font-family: 'JetBrains Mono', monospace;">
@@ -204,16 +201,20 @@ const dateFmt = (d: Date, lang: 'en' | 'es') =>
 
     langButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        langButtons.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
+        langButtons.forEach((button) => {
+          button.classList.toggle('active', button === btn);
+          button.setAttribute('aria-pressed', String(button === btn));
+        });
         currentLang = btn.dataset.lang ?? 'all';
         applyFilters();
       });
     });
     tagButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        tagButtons.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
+        tagButtons.forEach((button) => {
+          button.classList.toggle('active', button === btn);
+          button.setAttribute('aria-pressed', String(button === btn));
+        });
         currentTag = btn.dataset.tag ?? 'all';
         applyFilters();
       });
@@ -227,8 +228,8 @@ const dateFmt = (d: Date, lang: 'en' | 'es') =>
       try {
         // Hide dynamic import from Rollup so the build does not try to resolve it.
         // The path resolves at runtime from the deployed /_pagefind/ directory.
-        // eslint-disable-next-line no-new-func
-        const pagefind = await (new Function('return import("/_pagefind/pagefind.js")'))();
+        const modulePath = '/_pagefind/pagefind.js';
+        const pagefind = await import(/* @vite-ignore */ modulePath);
         await pagefind.options({ baseUrl: '/' });
         let lastQuery = '';
         input.addEventListener('input', async () => {
@@ -238,8 +239,9 @@ const dateFmt = (d: Date, lang: 'en' | 'es') =>
           if (!q) { out.innerHTML = ''; return; }
           const search = await pagefind.search(q);
           const results = await Promise.all(search.results.slice(0, 10).map((r: any) => r.data()));
+          if (q !== lastQuery) return;
           out.innerHTML = results.length === 0
-            ? '<div style="color: var(--fg-mute); font-size: 13px; padding: 8px 0;">no results · try another query</div>'
+            ? '<div style="color: var(--fg-mute); font-size: 13px; padding: 8px 0;">'.concat(out.dataset.noResults ?? '', '</div>')
             : results.map((r: any) => `
                 <div class="pagefind-ui__result">
                   <a class="pagefind-ui__result-link" href="${r.url}">${r.meta?.title ?? r.url}</a>

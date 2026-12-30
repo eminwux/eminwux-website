@@ -1,0 +1,29 @@
+---
+import Home from '../index.astro';
+import About from '../about.astro';
+import Projects from '../projects.astro';
+import YouTube from '../youtube.astro';
+import Community from '../community.astro';
+import Contact from '../contact.astro';
+import Blog from '../blog/index.astro';
+import References from '../references.astro';
+import Book from '../books/redes-gnu-linux.astro';
+
+export function getStaticPaths() {
+  return [undefined, 'about', 'projects', 'youtube', 'community', 'contact', 'blog', 'references', 'books/redes-gnu-linux']
+    .map((route) => ({ params: { route } }));
+}
+
+const pages = {
+  about: About,
+  projects: Projects,
+  youtube: YouTube,
+  community: Community,
+  contact: Contact,
+  blog: Blog,
+  references: References,
+  'books/redes-gnu-linux': Book,
+};
+const Page = Astro.params.route ? pages[Astro.params.route as keyof typeof pages] : Home;
+---
+<Page />

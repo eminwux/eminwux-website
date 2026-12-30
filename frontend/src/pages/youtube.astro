@@ -1,24 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import YouTubeIsland from '../islands/YouTubeIsland.jsx';
+import { documentaryCopy } from '../data/documentaries.js';
+import { routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { personRef, websiteRef } from '../utils/structuredData.js';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'YouTube | eminwux',
-  url: new URL('/youtube/', Astro.site).toString(),
-  description: '@eminwux on YouTube — stories from Unix, Linux, BSD and the corners of computing history.',
-  about: {
-    '@type': 'Person',
-    name: 'Emiliano Spinella',
-    url: new URL('/', Astro.site).toString(),
-  },
-};
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const { title, description } = documentaryCopy[lang];
+const jsonLd = { '@type': 'CollectionPage', name: title, about: personRef, isPartOf: websiteRef };
 ---
-<BaseLayout
-  title="YouTube"
-  description="@eminwux on YouTube — stories from Unix, Linux, BSD and the corners of computing history."
-  jsonLd={jsonLd}
->
-  <YouTubeIsland client:load />
+<BaseLayout {title} {description} {lang} {alternates} {jsonLd}>
+  <YouTubeIsland client:load {lang} {path} {alternates} />
 </BaseLayout>

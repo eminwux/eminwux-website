@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NavIsland from '../../islands/NavIsland.jsx';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import ReferenceList from '../../components/ReferenceList.jsx';
+import { book, homepage } from '../../data/editorial.js';
+import { PROFILE } from '../../data/site.js';
+import { references } from '../../data/references.js';
+import { localizedPath, routeAlternates, routeLanguage } from '../../i18n/routes.js';
+import { personRef } from '../../utils/structuredData.js';
+
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const copy = homepage[lang];
+const title = book.title;
+const pageTitle = `${title} · ${lang === 'es' ? 'Libro' : 'Book'} (${book.year})`;
+const description = book.description[lang];
+const breadcrumbs = [
+  { title: lang === 'es' ? 'Referencias' : 'References', href: localizedPath('/references/', lang) },
+  { title: 'Redes GNU/Linux', href: path },
+];
+const citations = references.filter((reference) => reference.bookId === book.id);
+const jsonLd = {
+  '@type': 'Book',
+  '@id': new URL(`${book.path}#book`, Astro.site).href,
+  url: new URL(book.path, Astro.site).href,
+  name: title,
+  description,
+  author: personRef,
+  publisher: { '@type': 'Organization', name: book.publisher, url: 'https://www.redusers.com/' },
+  datePublished: book.year,
+  inLanguage: book.language,
+};
+---
+<BaseLayout title={pageTitle} {description} {lang} {alternates} {breadcrumbs} {jsonLd}>
+  <NavIsland {lang} {path} {alternates} />
+  <main id="main-content" tabindex="-1" class="container-x reading-page">
+    <Breadcrumbs {lang} items={breadcrumbs} />
+    <PageHeading {title} {description} command="cat ~/publications/redes-gnu-linux" />
+    <dl class="book-details">
+      <div>
+        <dt>{lang === 'es' ? 'Autor' : 'Author'}</dt>
+        <dd><a class="link-u" href={localizedPath('/about/', lang)} rel="author">{PROFILE.name}</a></dd>
+      </div>
+      <div>
+        <dt>{lang === 'es' ? 'Editorial' : 'Publisher'}</dt>
+        <dd>{book.publisher}</dd>
+      </div>
+      <div>
+        <dt>{lang === 'es' ? 'Año' : 'Year'}</dt>
+        <dd><time datetime={book.year}>{book.year}</time></dd>
+      </div>
+      <div>
+        <dt>{lang === 'es' ? 'Idioma' : 'Language'}</dt>
+        <dd lang="es">Español</dd>
+      </div>
+    </dl>
+    <a href={book.url} class="terminal-button" target="_blank" rel="noreferrer" data-analytics="publication_click">
+      {copy.publisherAction} <span aria-hidden="true">↗</span>
+    </a>
+    <section class="editorial-section" aria-labelledby="academic-references">
+      <div class="section-top"><h2 id="academic-references">{copy.academic}</h2></div>
+      <ReferenceList {lang} entries={citations} />
+      <a href={localizedPath('/references/#education', lang)} class="editorial-action link-u">{copy.referencesAction} ↗</a>
+    </section>
+  </main>
+</BaseLayout>

@@ -1,5 +1,5 @@
 // i18n translations — EN / ES
-// eminwux.dev (personal homepage)
+// eminwux.com (personal homepage)
 
 export const en = {
   nav: {
@@ -9,13 +9,13 @@ export const en = {
     community: "community",
     youtube: "youtube",
     contact: "contact",
-    about: "about"
+    about: "about",
+    references: "references"
   },
   hero: {
     online: "online",
     openToCollabs: "open to collabs",
     role: "Computer Engineer · Containers · GNU/Linux",
-    tagline: "Building agent-native infrastructure & Terminal-as-Code tooling.",
     ircComment: "2003 · unirc.ar · /nick inwx",
     skip: "skip",
     replay: "replay"
@@ -84,30 +84,6 @@ export const en = {
     closingTitle: "You do not need to be an expert to participate.",
     closingDesc: "Curiosity is enough. Introduce yourself, tell us what you are exploring, or simply join the conversation when you feel ready."
   },
-  projects: {
-    sectionHeading: "03 / projects · ls -la ~/oss",
-    source: "source",
-    kukeon: {
-      tagline: "Run AI agents on your own Linux.",
-      description: "A containerd-native runtime for AI agents on any Linux host. Declarative Sessions, Interactive containers, scoped secrets, default-deny networking — all reconciled on a single machine. Self-hosted. No walled garden.",
-      bullets: [
-        "Realm → Space → Stack → Cell → Container hierarchy",
-        "containerd + CNI + cgroups, no etcd, no scheduler",
-        "Sovereign agent state — every byte on your hosts",
-        "v0.6.0 beta — Apache 2.0"
-      ]
-    },
-    sbsh: {
-      tagline: "Terminal-as-Code.",
-      description: "Reproducible, persistent and shareable shell environments. Define terminals declaratively with YAML manifests — env, hooks, prompts, lifecycle. Survive crashes, share with teammates, ship with CI/CD.",
-      bullets: [
-        "Declarative TerminalProfile manifests",
-        "Persistent terminals — survive network drops",
-        "Multi-attach for pair programming",
-        "Programmatic API + structured logs"
-      ]
-    }
-  },
   youtube: {
     sectionHeading: "04 / youtube · yt-dlp @eminwux --top",
     channelDesc: "Stories from Unix, Linux, BSD & the corners of computing history.",
@@ -157,13 +133,13 @@ export const es = {
     community: "comunidad",
     youtube: "youtube",
     contact: "contacto",
-    about: "sobre mí"
+    about: "sobre mí",
+    references: "referencias"
   },
   hero: {
     online: "en línea",
     openToCollabs: "abierto a colaborar",
     role: "Ingeniero Informático · Contenedores · GNU/Linux",
-    tagline: "Construyendo infraestructura agent-native y tooling Terminal-as-Code.",
     ircComment: "2003 · unirc.ar · /nick inwx",
     skip: "saltar",
     replay: "repetir"
@@ -231,30 +207,6 @@ export const es = {
     },
     closingTitle: "No necesitas ser una persona experta para participar.",
     closingDesc: "La curiosidad es suficiente. Preséntate, cuéntanos qué estás explorando o simplemente únete a la conversación cuando te apetezca."
-  },
-  projects: {
-    sectionHeading: "03 / proyectos · ls -la ~/oss",
-    source: "código",
-    kukeon: {
-      tagline: "Ejecuta agentes de IA en tu propio Linux.",
-      description: "Un runtime nativo de containerd para agentes de IA en cualquier host Linux. Sesiones declarativas, contenedores interactivos, secretos de alcance limitado, networking default-deny — todo reconciliado en una sola máquina. Self-hosted. Sin jardines vallados.",
-      bullets: [
-        "Jerarquía Realm → Space → Stack → Cell → Container",
-        "containerd + CNI + cgroups, sin etcd, sin scheduler",
-        "Estado soberano del agente — cada byte en tus hosts",
-        "v0.6.0 beta — Apache 2.0"
-      ]
-    },
-    sbsh: {
-      tagline: "Terminal-as-Code.",
-      description: "Entornos de shell reproducibles, persistentes y compartibles. Define terminales de forma declarativa con manifiestos YAML — env, hooks, prompts, ciclo de vida. Sobreviven crashes, compártelos con el equipo, despliégalos con CI/CD.",
-      bullets: [
-        "Manifiestos TerminalProfile declarativos",
-        "Terminales persistentes — sobreviven caídas de red",
-        "Multi-attach para pair programming",
-        "API programática + logs estructurados"
-      ]
-    }
   },
   youtube: {
     sectionHeading: "04 / youtube · yt-dlp @eminwux --top",

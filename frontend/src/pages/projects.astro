@@ -1,24 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectsIsland from '../islands/ProjectsIsland.jsx';
+import { PROJECTS } from '../data/site.js';
+import { routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { personRef, websiteRef } from '../utils/structuredData.js';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'Open Source Projects | eminwux',
-  url: new URL('/projects/', Astro.site).toString(),
-  description: 'Open source projects by Emiliano Spinella — kukeon (agent-native runtime) and sbsh (Terminal-as-Code).',
-  about: {
-    '@type': 'Person',
-    name: 'Emiliano Spinella',
-    url: new URL('/', Astro.site).toString(),
-  },
-};
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const title = lang === 'es' ? 'Proyectos de código abierto' : 'Open-source projects';
+const description = lang === 'es'
+  ? 'Kukeon y sbsh, herramientas de Emiliano Spinella para entornos Linux y sesiones de terminal reproducibles.'
+  : 'Kukeon and sbsh, tools by Emiliano Spinella for reproducible Linux environments and terminal sessions.';
+const software = PROJECTS.map((project) => ({
+  '@type': 'SoftwareSourceCode',
+  '@id': new URL(`/projects/#${project.id}`, Astro.site).href,
+  name: project.name,
+  url: project.url,
+  codeRepository: project.repo,
+  description: project[lang].description,
+  author: personRef,
+  programmingLanguage: 'Go',
+}));
+const jsonLd = [
+  { '@type': 'CollectionPage', name: title, isPartOf: websiteRef, mainEntity: software.map(({ '@id': id }) => ({ '@id': id })) },
+  ...software,
+];
 ---
-<BaseLayout
-  title="Open Source Projects"
-  description="Open source projects by Emiliano Spinella — kukeon (agent-native runtime) and sbsh (Terminal-as-Code)."
-  jsonLd={jsonLd}
->
-  <ProjectsIsland client:load />
+<BaseLayout {title} {description} {lang} {alternates} {jsonLd}>
+  <ProjectsIsland {lang} {path} {alternates} {title} />
 </BaseLayout>

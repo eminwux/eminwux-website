@@ -1,0 +1,18 @@
+---
+import { PROFILE, SOCIAL } from '../data/site.js';
+import { localizedPath } from '../i18n/routes.js';
+
+const { lang } = Astro.props;
+---
+<footer class="site-footer">
+  <div class="container-x site-footer-inner">
+    <a href={localizedPath('/', lang)} class="link-u"><span class="accent">~/</span>{PROFILE.handle} <span class="muted">· {PROFILE.name}</span></a>
+    <div class="footer-links">
+      <a href={SOCIAL.github} class="link-u">GitHub</a>
+      <a href={SOCIAL.youtube} class="link-u">YouTube</a>
+      <a href={SOCIAL.linkedin} class="link-u">LinkedIn</a>
+      <a href={SOCIAL.twitter} class="link-u">X</a>
+      <a href="/rss.xml" class="link-u">RSS</a>
+    </div>
+  </div>
+</footer>

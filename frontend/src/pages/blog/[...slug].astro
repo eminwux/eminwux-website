@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { localizedPath } from '../../i18n/routes.js';
+import { personRef } from '../../utils/structuredData.js';
 import NavIsland from '../../islands/NavIsland.jsx';
 import { PROFILE } from '../../data/site.js';
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -27,7 +30,15 @@ interface Props {
 const { post, translations } = Astro.props;
 const { Content } = await post.render();
 
-const locale = post.data.lang === 'es' ? 'es-ES' : 'en-US';
+const lang = post.data.lang;
+const locale = lang === 'es' ? 'es-AR' : 'en-US';
+const path = Astro.url.pathname;
+const alternates = translations.map(({ lang, slug }) => ({ lang, href: `/blog/${slug}/` }));
+const blogPath = localizedPath('/blog/', lang);
+const breadcrumbs = [
+  { title: lang === 'es' ? 'Artículos' : 'Articles', href: blogPath },
+  { title: post.data.title, href: path },
+];
 const dateFmt = (d: Date) =>
   d.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: '2-digit' });
 
@@ -47,11 +58,10 @@ const ytEmbedId = (url?: string): string | null => {
 
 const embedId = ytEmbedId(post.data.youtubeUrl);
 const canonical = post.data.canonical;
-const image = post.data.ogImage ?? '/og-default.svg';
+const image = post.data.ogImage ?? '/og-default.png';
 const imageUrl = new URL(image, Astro.site).toString();
 
 const jsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: post.data.title,
   description: post.data.description,
@@ -59,16 +69,8 @@ const jsonLd = {
   dateModified: (post.data.updated ?? post.data.date).toISOString(),
   inLanguage: post.data.lang,
   keywords: post.data.tags.join(', '),
-  author: {
-    '@type': 'Person',
-    name: PROFILE.name,
-    url: 'https://eminwux.com',
-  },
-  publisher: {
-    '@type': 'Person',
-    name: PROFILE.name,
-    url: 'https://eminwux.com',
-  },
+  author: personRef,
+  publisher: personRef,
   image: imageUrl,
   mainEntityOfPage: {
     '@type': 'WebPage',
@@ -87,31 +89,25 @@ const jsonLd = {
   modifiedTime={(post.data.updated ?? post.data.date).toISOString()}
   tags={post.data.tags}
   jsonLd={jsonLd}
-  alternates={translations.map(({ lang, slug }) => ({ lang, href: `/blog/${slug}/` }))}
+  {alternates}
+  {breadcrumbs}
 >
-  <NavIsland client:load />
+  <NavIsland {lang} {path} {alternates} />
 
-  <main class="container-x" style="padding-top: 32px; padding-bottom: 96px; max-width: 820px;">
-    <a
-      href="/blog"
-      class="link-u"
-      data-testid="blog-back"
-      style="display: inline-flex; align-items: center; gap: 8px; color: var(--fg-dim); font-size: 13px; text-decoration: none; margin-bottom: 24px;"
-    >
-      ← cd ~/blog
-    </a>
+  <main id="main-content" tabindex="-1" class="container-x" style="padding-top: 32px; padding-bottom: 96px; max-width: 820px;">
+    <Breadcrumbs {lang} items={breadcrumbs} />
 
     <header style="margin-bottom: 32px;">
       <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 14px;">
         <span class="tag" style="border-color: var(--accent); color: var(--accent);">● {post.data.lang}</span>
         <span style="color: var(--fg-mute); font-size: 12px; font-family: 'JetBrains Mono', monospace;">
           {dateFmt(post.data.date)}
-          {post.data.updated && <> · updated {dateFmt(post.data.updated)}</>}
+          {post.data.updated && <> · {lang === 'es' ? 'actualizado' : 'updated'} {dateFmt(post.data.updated)}</>}
         </span>
         <span aria-hidden="true" style="color: var(--fg-mute); font-size: 12px;">·</span>
         <span data-testid="blog-post-author" style="color: var(--fg-mute); font-size: 12px; font-family: 'JetBrains Mono', monospace;">
           {post.data.lang === 'es' ? 'Por' : 'By'}{' '}
-          <a href="/about" rel="author" class="link-u" style="color: var(--accent); text-decoration: none;">
+          <a href={localizedPath('/about/', lang)} rel="author" class="link-u" style="color: var(--accent); text-decoration: none;">
             {PROFILE.name}
           </a>
         </span>
@@ -164,19 +160,25 @@ const jsonLd = {
             src={`https://www.youtube-nocookie.com/embed/${embedId}?rel=0&modestbranding=1`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen
+            loading="lazy"
             style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
           ></iframe>
         </div>
       </div>
     )}
 
+    {embedId && <p class="inline-actions">
+      <a href={`/video/${embedId}/`} class="editorial-action link-u" data-analytics="youtube_video_click" data-video-id={embedId}>
+        {lang === 'es' ? 'Ver el documental' : 'Watch the companion documentary'} ↗
+      </a>
+    </p>}
     <article class="prose-term" data-pagefind-body>
       <Content />
     </article>
 
     <footer style="margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--fg-mute); font-size: 12px; font-family: 'JetBrains Mono', monospace;">
       <span># EOF · {post.data.lang === 'es' ? 'fin del post' : 'end of post'}</span>
-      <a href="/blog" class="link-u" style="color: var(--accent); text-decoration: none;">cd ~/blog ↩</a>
+      <a href={blogPath} class="link-u" style="color: var(--accent); text-decoration: none;">cd ~/blog ↩</a>
     </footer>
   </main>
 </BaseLayout>

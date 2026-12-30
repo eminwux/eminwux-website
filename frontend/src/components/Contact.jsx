@@ -1,12 +1,12 @@
 import React from "react";
 import { TerminalWindow, Prompt, Comment } from "./Terminal";
-import { SOCIAL, PROFILE } from "../data/site";
+import { SOCIAL } from "../data/site";
 import { HOME } from "../constants/testIds";
 import { Github, Twitter, Linkedin, Youtube, Mail, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 
 const Row = ({ Icon, label, value, href, testid }) => (
-  <a href={href} target="_blank" rel="noreferrer" data-testid={testid}
+  <a href={href} target="_blank" rel="noreferrer" data-testid={testid} data-analytics="contact_click"
      style={{
        textDecoration: "none",
        display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -17,10 +17,10 @@ const Row = ({ Icon, label, value, href, testid }) => (
      onMouseEnter={(e) => e.currentTarget.style.background = "rgba(163,230,53,0.04)"}
      onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
   >
-    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+    <div className="contact-row-content">
       <Icon size={15} style={{ color: "var(--accent)" }} />
-      <span style={{ color: "var(--fg-dim)", fontSize: 13, width: 90 }}>{label}</span>
-      <span style={{ color: "var(--fg)", fontSize: 14 }}>{value}</span>
+      <span style={{ color: "var(--fg-dim)", fontSize: 13 }}>{label}</span>
+      <span style={{ color: "var(--fg)", fontSize: 14, overflowWrap: "anywhere" }}>{value}</span>
     </div>
     <ArrowUpRight size={15} style={{ color: "var(--fg-mute)" }} />
   </a>
@@ -30,13 +30,8 @@ const Contact = () => {
   const { t } = useLanguage();
 
   return (
-    <section id="contact" data-testid={HOME.contact} className="container-x" style={{ paddingTop: 24, paddingBottom: 96 }}>
-      <div className="section-h">
-        <span style={{ color: "var(--accent)" }}>$</span>
-        <span>{t('contact.sectionHeading')}</span>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 22 }}>
+    <section id="contact" data-testid={HOME.contact} >
+      <div className="contact-panel">
         <TerminalWindow title="contact.sh" path="~/.ssh">
           <Prompt cmd="cat ~/.contact" />
           <Comment># {t('contact.comment1')}</Comment>
@@ -60,18 +55,6 @@ const Contact = () => {
         </div>
       </div>
 
-      <footer style={{
-        marginTop: 64,
-        paddingTop: 24,
-        borderTop: "1px solid var(--border-soft)",
-        display: "flex", justifyContent: "space-between",
-        flexWrap: "wrap", gap: 12,
-        color: "var(--fg-mute)", fontSize: 12,
-        fontFamily: "'JetBrains Mono', monospace"
-      }}>
-        <span># © {new Date().getFullYear()} {PROFILE.name} · Apache 2.0 spirit</span>
-        <span>last commit: just now <span className="caret" style={{ height: "0.9em" }} /></span>
-      </footer>
     </section>
   );
 };

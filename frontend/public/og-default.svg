@@ -39,10 +39,10 @@
       <text x="32" y="290" font-family="JetBrains Mono, monospace" font-weight="800" font-size="84" letter-spacing="6" fill="#a3e635" filter="drop-shadow(0 0 18px #a3e63555)">EMINWUX.COM</text>
 
       <text x="32" y="360" fill="#8a9579" font-size="22">
-        <tspan fill="#a3e635">❯</tspan> Building agent-native infrastructure &amp;
+        <tspan fill="#a3e635">❯</tspan> Building open-source infrastructure.
       </text>
       <text x="32" y="392" fill="#8a9579" font-size="22">
-        <tspan fill="#a3e635">  </tspan>Terminal-as-Code tooling.
+        <tspan fill="#a3e635">  </tspan>Telling the stories behind Unix.
       </text>
 
       <text x="32" y="430" font-size="20">
