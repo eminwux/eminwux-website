@@ -67,6 +67,11 @@ for (const prefix of ['', '/es']) {
       assert.equal(thesis.datePublished, work.date);
       assert.equal(thesis.inLanguage, work.language);
       assert.equal(thesis.inSupportOf, work.degree.title.es);
+      assert.equal(thesis.award, 'Matrícula de Honor');
+      assert.match(html, /<span lang="es">Matrícula de Honor<\/span>/);
+      const person = graph.find((node) => node['@type'] === 'Person');
+      assert.match(person.award, /Premio Extraordinario.*2024–2025/);
+      assert.doesNotMatch(person.award, /Matrícula de Honor/);
       assert.equal(thesis.sourceOrganization.name, work.organization);
       assert.deepEqual(thesis.author, personRef);
       assert.deepEqual(thesis.sameAs, [work.url, work.recordUrl]);

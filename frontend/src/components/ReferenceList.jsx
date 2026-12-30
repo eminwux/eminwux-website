@@ -22,6 +22,10 @@ export default function ReferenceList({ entries, lang, compact = false, showRela
           <div className="row-meta">
             {reference.kind && <span>{publicationKinds[reference.kind][lang]}</span>}
             <span>{reference.organization}</span>
+            {reference.kind === 'article' && reference.author && <span>{reference.author}</span>}
+            {reference.issueNumber && (
+              <span>{lang === 'es' ? 'N.º' : 'Issue'} {reference.issueNumber} · pp. {reference.pagination}</span>
+            )}
             {reference.date && <time dateTime={reference.date}>{formatDate(reference.date, lang)}</time>}
           </div>
           <h3 lang={typeof reference.title === 'string' ? reference.language : undefined}>

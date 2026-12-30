@@ -12,11 +12,11 @@ export const book = {
   url: referenceById.redusers.url,
 };
 
-function degreeMilestone({ degree, acronym, path }) {
+function degreeMilestone({ degree, acronym, path, thesisAward }) {
   return {
     year: degree.year,
-    en: `${degree.title.en} · ${acronym} thesis`,
-    es: `${degree.title.es} · Trabajo final ${acronym}`,
+    en: `${degree.title.en} · ${acronym} thesis (${thesisAward.name})`,
+    es: `${degree.title.es} · Trabajo final ${acronym} (${thesisAward.name})`,
     href: path,
     analytics: 'publication_click',
   };
@@ -31,6 +31,11 @@ export const milestones = [
   { year: 2023, en: 'Executive MBA', es: 'Executive MBA' },
   { year: 2024, en: 'Contributed to Kubernetes', es: 'Contribuí a Kubernetes', href: referenceById.kubernetes.url },
   degreeMilestone(researchBySlug.kwif),
+  {
+    year: researchBySlug.kwif.degree.year,
+    ...researchBySlug.kwif.degree.award,
+    href: '/about/#education',
+  },
   { year: 2025, en: 'Expanded technical documentary production', es: 'Amplié la producción de documentales técnicos', href: '/youtube/' },
   {
     year: 2026,

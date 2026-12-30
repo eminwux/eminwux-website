@@ -3,6 +3,10 @@ import { PROJECTS } from './site.js';
 
 const author = 'Emiliano Francisco Spinella';
 const university = 'Universitat Oberta de Catalunya (UOC)';
+const thesisAward = {
+  name: 'Matrícula de Honor',
+  explanation: { en: 'highest academic distinction for the thesis', es: 'máxima distinción académica del trabajo final' },
+};
 const federid = PROJECTS.find(({ id }) => id === 'federid');
 
 export const research = [
@@ -16,6 +20,7 @@ export const research = [
     language: 'en',
     date: '2025-01-07',
     title: 'Kubernetes workload identity federation',
+    thesisAward,
     url: 'https://hdl.handle.net/10609/152143',
     recordUrl: 'https://openaccess.uoc.edu/items/047a1254-f2c0-4d47-8e0f-80e4f4c80a5e',
     pdfUrl: 'https://openaccess.uoc.edu/bitstreams/0f11a5af-d16c-4596-9241-62379d306123/download',
@@ -26,8 +31,8 @@ export const research = [
         es: 'Máster Universitario en Ciberseguridad y Privacidad',
       },
       award: {
-        en: 'Premio Extraordinario for the 2024–2025 academic year',
-        es: 'Premio Extraordinario del curso 2024–2025',
+        en: 'Premio Extraordinario for overall performance in the master’s degree, 2024–2025 academic year.',
+        es: 'Premio Extraordinario por el rendimiento académico global en el máster, curso 2024–2025.',
       },
     },
     description: {
@@ -79,6 +84,7 @@ export const research = [
     language: 'en',
     date: '2021-12-28',
     title: 'Event Streaming Open Network',
+    thesisAward,
     url: 'https://hdl.handle.net/10609/140027',
     recordUrl: 'https://openaccess.uoc.edu/items/4e426609-cd59-40eb-8ec8-691e4015384b',
     pdfUrl: 'https://openaccess.uoc.edu/bitstreams/bfb2ab6e-3e95-4303-8a4b-ed0313f1333c/download',

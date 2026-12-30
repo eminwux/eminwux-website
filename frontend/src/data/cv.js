@@ -117,6 +117,12 @@ export const CV = {
       ]
     },
     {
+      company: "ISTEA",
+      title: { en: "Lecturer in Computer Networks", es: "Docente de Redes Informáticas" },
+      location: "Buenos Aires, Argentina",
+      period: { en: "Jul 2014 — Jul 2015", es: "jul 2014 — jul 2015" }
+    },
+    {
       company: "Level 3 Communications",
       title: "Regional Product Manager",
       location: "Buenos Aires, Argentina",

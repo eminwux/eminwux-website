@@ -41,6 +41,7 @@ const jsonLd = {
   keywords: work.keywords.en,
   sameAs: [work.url, work.recordUrl],
   inSupportOf: degree.title.es,
+  award: work.thesisAward.name,
   sourceOrganization: {
     '@type': 'CollegeOrUniversity',
     name: work.organization,
@@ -70,6 +71,16 @@ const jsonLd = {
       <div>
         <dt>{copy.degree}</dt>
         <dd><a class="link-u" href={localizedPath('/about/#education', lang)}>{degree.title[lang]}</a> ({degree.year})</dd>
+      </div>
+      {degree.award && (
+        <div>
+          <dt>{copy.degreeAward}</dt>
+          <dd>{degree.award[lang]}</dd>
+        </div>
+      )}
+      <div>
+        <dt>{copy.thesisAward}</dt>
+        <dd><span lang="es">{work.thesisAward.name}</span> ({work.thesisAward.explanation[lang]})</dd>
       </div>
       <div>
         <dt>{copy.university}</dt>
