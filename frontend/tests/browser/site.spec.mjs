@@ -163,8 +163,20 @@ test('language links, sticky navigation, and history work on desktop and mobile'
   await page.goForward();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-AR');
   await expect(consent(page)).toBeHidden();
-  await page.evaluate(() => window.scrollTo(0, 600));
-  await expect.poll(async () => (await page.locator('.site-nav').boundingBox())?.y).toBe(0);
+  const header = page.locator('.site-nav');
+  for (const offset of [300, 600]) {
+    await page.evaluate((y) => window.scrollTo(0, y), offset);
+    // Mobile WebKit can report the sticky edge relative to the shifted visual viewport.
+    await expect.poll(() => header.evaluate((nav) =>
+      Math.abs(nav.getBoundingClientRect().top + (window.visualViewport?.offsetTop ?? 0))
+    )).toBeLessThanOrEqual(1);
+    await expect(page.getByTestId('lang-es')).toBeInViewport({ ratio: 1 });
+  }
+  if (mobile) {
+    await expect(menu.locator('summary')).toBeInViewport({ ratio: 1 });
+    await menu.locator('summary').click();
+    await expect(page.getByTestId('nav-projects-mobile')).toBeVisible();
+  }
 });
 
 test('thumbnails load without React and fall back when the image host fails', async ({ page }) => {
