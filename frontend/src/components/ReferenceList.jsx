@@ -3,6 +3,15 @@ import { publicationKinds, referenceTitle } from '../data/references';
 import { localizedPath } from '../i18n/routes';
 import { en, es } from '../i18n/translations';
 
+function ReferenceLink({ reference, url, children }) {
+  return (
+    <a href={url} hrefLang={reference.language} target="_blank" rel="noreferrer" className="link-u"
+      data-analytics="external_reference_click" data-reference-name={referenceTitle(reference, 'en')}>
+      {children} <span className="muted" aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
 export default function ReferenceList({ entries, lang, compact = false }) {
   const copy = (lang === 'es' ? es : en).research;
 
@@ -16,13 +25,20 @@ export default function ReferenceList({ entries, lang, compact = false }) {
             {reference.date && <time dateTime={reference.date}>{formatDate(reference.date, lang)}</time>}
           </div>
           <h3>
-            <a href={reference.url} hrefLang={reference.language} target="_blank" rel="noreferrer" className="link-u"
-              data-analytics="external_reference_click" data-reference-name={referenceTitle(reference, 'en')}>
-              <span lang={typeof reference.title === 'string' ? reference.language : undefined}>{referenceTitle(reference, lang)}</span>
-              {' '}<span className="muted" aria-hidden="true">↗</span>
-            </a>
+            {reference.links ? referenceTitle(reference, lang) : (
+              <ReferenceLink reference={reference} url={reference.url}>
+                <span lang={typeof reference.title === 'string' ? reference.language : undefined}>{referenceTitle(reference, lang)}</span>
+              </ReferenceLink>
+            )}
           </h3>
           <p>{reference.description[lang]}</p>
+          {reference.links && (
+            <ul className="topic-tags mt-2" aria-label={lang === 'es' ? 'Ediciones de la guía' : 'Guide editions'}>
+              {reference.links.map(({ label, url }) => (
+                <li key={url} className="editorial-action"><ReferenceLink reference={reference} url={url}>{label}</ReferenceLink></li>
+              ))}
+            </ul>
+          )}
           {reference.kind === 'thesis' && (
             <a className="editorial-action link-u" href={localizedPath(reference.path, lang)} data-analytics="publication_click">
               {copy.overview} · {reference.acronym} <span aria-hidden="true">↗</span>

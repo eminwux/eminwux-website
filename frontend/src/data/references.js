@@ -4,7 +4,7 @@ import { research } from './research.js';
 export const referenceCategories = {
   education: { en: 'Education and academic references', es: 'Educación y referencias académicas' },
   research: { en: 'Academic research', es: 'Investigación académica' },
-  media: { en: 'Media and interviews', es: 'Medios y entrevistas' },
+  media: { en: 'Media and public speaking', es: 'Medios y charlas públicas' },
   openSource: { en: 'Open-source contributions', es: 'Contribuciones de código abierto' },
   publications: { en: 'Other publications', es: 'Otras publicaciones' },
 };
@@ -33,6 +33,20 @@ export const references = [
     },
     videoIds: ['Rch039H0SL4', 'xD8p3PNhChE', 'Kqbg1xHZbuw'],
     url: 'https://github.com/upszot/UTN-FRA_SO_onBording/blob/74ea81d76799d24374ef31be14463d97a1129560/Teoria/Teoria_Centralizado.md',
+  },
+  {
+    id: 'mexico-recursos-digitales', category: 'education', featured: false, language: 'es',
+    organization: 'Colegio de Bachilleres, México',
+    title: { en: 'First-semester digital resource guides', es: 'Guías de recursos digitales de primer semestre' },
+    description: {
+      en: 'The 2025B and 2026B guides cite the documentary Cómo Nació GNU/Linux in a unit on GNU/Linux, software freedom and hacker culture.',
+      es: 'Las guías de 2025B y 2026B citan el documental Cómo Nació GNU/Linux en una unidad sobre GNU/Linux, las libertades del software y la cultura hacker.',
+    },
+    videoIds: ['Rch039H0SL4'],
+    links: [
+      { label: '2025B', url: 'https://es.scribd.com/document/938180473/1Sem-RecDig-2025B' },
+      { label: '2026B', url: 'https://es.scribd.com/document/1105777173/1erSemestre-26B' },
+    ],
   },
   {
     id: 'ninjascl', category: 'education', featured: false, language: 'es',
@@ -118,6 +132,16 @@ export const references = [
       es: 'El artículo presenta la startup e identifica a sus cofundadores.',
     },
     url: 'https://valenciaplaza.com/valenciaplaza/syndeno-la-startup-que-pone-alalcance-de-la-pyme-la-tecnologia-que-usa-netflix',
+  },
+  {
+    id: 'deperu-level-3-forum', category: 'media', featured: false, language: 'es', date: '2012-06',
+    organization: 'DePerú',
+    title: { en: 'Fourth Level 3 Technology and Business Forum', es: '4º Foro Level 3 de Tecnología y Negocios' },
+    description: {
+      en: 'The event programme lists Emiliano Spinella as a speaker and identifies him as Level 3’s Regional Data Center Product Manager.',
+      es: 'El programa del foro incluye a Emiliano Spinella entre los oradores y lo identifica como gerente regional de Productos Data Center de Level 3.',
+    },
+    url: 'https://www.deperu.com/agenda/4-foro-level-3-de-tecnologia-y-negocios-n6064.html',
   },
   {
     id: 'lanzadera', category: 'media', featured: false, language: 'es',

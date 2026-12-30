@@ -10,13 +10,13 @@ const lang = routeLanguage(path);
 const alternates = routeAlternates(path);
 const title = lang === 'es' ? 'Proyectos de código abierto' : 'Open-source projects';
 const description = lang === 'es'
-  ? 'Kukeon y sbsh, herramientas de Emiliano Spinella para entornos Linux y sesiones de terminal reproducibles.'
-  : 'Kukeon and sbsh, tools by Emiliano Spinella for reproducible Linux environments and terminal sessions.';
+  ? 'Proyectos de código abierto de Emiliano Spinella: kukeon y sbsh para Linux y terminales, federid para Kubernetes y ocid para OAuth 2.0 y OpenID Connect.'
+  : 'Open-source projects by Emiliano Spinella: kukeon and sbsh for Linux and terminals, federid for Kubernetes, and ocid for OAuth 2.0 and OpenID Connect.';
 const software = PROJECTS.map((project) => ({
   '@type': 'SoftwareSourceCode',
   '@id': new URL(`/projects/#${project.id}`, Astro.site).href,
   name: project.name,
-  url: project.url,
+  url: project.url ?? project.repo,
   codeRepository: project.repo,
   description: project[lang].description,
   author: personRef,

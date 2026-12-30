@@ -4,6 +4,8 @@ import Nav from '../components/Nav';
 import VideoThumbnail from '../components/VideoThumbnail';
 import { LanguageProvider } from '../i18n/LanguageContext';
 import { appearances, talksTitle, talksIntro, types, tracking } from '../data/appearances';
+import { speaking } from '../data/speaking';
+import { localizedPath } from '../i18n/routes';
 import { formatDate } from '../components/ReferenceList';
 
 export default function TalksIsland(locale) {
@@ -18,6 +20,9 @@ export default function TalksIsland(locale) {
           <p className="shell-command" aria-hidden="true"><span>$</span> ls -lt ~/talks/</p>
           <h1>{talksTitle[lang]}</h1>
           <p>{talksIntro[lang]}</p>
+          <a href={localizedPath(speaking.path, lang)} className="editorial-action link-u inline-block mt-4">
+            {speaking[lang].title} <span aria-hidden="true">↗</span>
+          </a>
         </header>
         {appearances.map(item => {
           const { id, title, youtubeId, youtubeUrl, audioUrl, duration, channel, language } = item;

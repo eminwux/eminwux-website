@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NavIsland from '../islands/NavIsland.jsx';
+import PageHeading from '../components/PageHeading.astro';
+import { appearances, tracking, types } from '../data/appearances.js';
+import { SOCIAL } from '../data/site.js';
+import { speaking } from '../data/speaking.js';
+import { localizedPath, routeAlternates, routeLanguage } from '../i18n/routes.js';
+import { personRef, websiteRef } from '../utils/structuredData.js';
+
+const path = Astro.url.pathname;
+const lang = routeLanguage(path);
+const alternates = routeAlternates(path);
+const copy = speaking[lang];
+const { title, description } = copy;
+const talksPath = localizedPath('/talks/', lang);
+const selected = appearances.filter(({ id }) => ['telefe', 'cloud-services', 'valencia-codes', 'codeadores'].includes(id));
+const email = SOCIAL.email.replace('mailto:', '');
+const jsonLd = {
+  '@type': 'WebPage',
+  url: new URL(path, Astro.site).href,
+  name: title,
+  description,
+  inLanguage: lang,
+  about: personRef,
+  isPartOf: websiteRef,
+};
+---
+<BaseLayout {title} {description} {lang} {alternates} {jsonLd}>
+  <NavIsland {lang} {path} {alternates} />
+  <main id="main-content" tabindex="-1" class="container-x reading-page" data-pagefind-body>
+    <PageHeading {title} {description} command="ls ~/speaking" />
+    <div class="inline-actions speaking-contact">
+      <a class="terminal-button primary" href={`${SOCIAL.email}?subject=${encodeURIComponent(copy.speakingSubject)}`}
+        data-analytics="speaking_inquiry_click" data-source-section="speaking">
+        {copy.speakingAction} <span aria-hidden="true">↗</span>
+      </a>
+      <a class="editorial-action link-u" href={`${SOCIAL.email}?subject=${encodeURIComponent(copy.collaborationSubject)}`}
+        data-analytics="collaboration_contact_click" data-source-section="speaking">{email}</a>
+    </div>
+
+    <section class="editorial-section" aria-labelledby="speaker-biographies">
+      <div class="section-top"><h2 id="speaker-biographies">{copy.biographies}</h2></div>
+      <ul class="editorial-list">
+        {(['short', 'extended'] as const).map((version) => {
+          const bio = copy[version];
+          const id = `bio-${version}`;
+          return (
+            <li class="editorial-row speaker-bio">
+              <h3>{bio.title}</h3>
+              <div id={id}>{bio.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+              <div class="inline-actions">
+                <button type="button" class="terminal-button" hidden data-copy-bio={id}
+                  data-analytics="speaker_bio_copy" data-source-section="speaking" data-destination={`#${id}`}
+                  data-copied={copy.copied} data-copy-failed={copy.copyFailed}>{bio.copyLabel}</button>
+                <span role="status" class="muted text-sm"></span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="editorial-section" aria-labelledby="speaking-topics">
+      <div class="section-top"><h2 id="speaking-topics">{copy.topicsTitle}</h2></div>
+      <ul class="project-bullets speaking-topics">
+        {copy.topics.map((topic) => <li>{topic}</li>)}
+      </ul>
+    </section>
+
+    <section class="editorial-section" aria-labelledby="selected-appearances">
+      <div class="section-top"><h2 id="selected-appearances">{copy.appearancesTitle}</h2></div>
+      <ul class="editorial-list">
+        {selected.map((item) => (
+          <li class="editorial-row">
+            <div class="row-meta"><time datetime={String(item.year)}>{item.year}</time><span>{types[item.category][lang]}</span></div>
+            <h3>
+              <a class="link-u" href={`${talksPath}#${item.id}`} lang={item.language}
+                data-analytics="appearance_click" {...tracking(item, 'speaking')}>
+                {item.title} <span class="muted" aria-hidden="true">↗</span>
+              </a>
+            </h3>
+            <p>{item.event ?? item.channel}</p>
+          </li>
+        ))}
+      </ul>
+      <a href={talksPath} class="editorial-action link-u" data-analytics="view_all_talks_click" data-source-section="speaking">
+        {copy.talksAction} <span aria-hidden="true">↗</span>
+      </a>
+    </section>
+
+    <section class="editorial-section" aria-labelledby="collaboration">
+      <div class="section-top"><h2 id="collaboration">{copy.collaborationTitle}</h2></div>
+      <ul class="project-bullets">
+        {copy.opportunities.map((opportunity) => <li>{opportunity}</li>)}
+      </ul>
+      <div class="inline-actions">
+        <a class="terminal-button primary" href={`${SOCIAL.email}?subject=${encodeURIComponent(copy.collaborationSubject)}`}
+          data-analytics="collaboration_contact_click" data-source-section="speaking">
+          {copy.collaborationAction} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy-bio]')) {
+    const biography = document.getElementById(button.dataset.copyBio ?? '');
+    const status = button.parentElement?.querySelector('[role="status"]');
+    if (!biography || !status || !navigator.clipboard?.writeText) continue;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      status.textContent = '';
+      const text = Array.from(biography.querySelectorAll('p'), (p) => p.textContent?.trim()).join('\n\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = button.dataset.copied ?? '';
+      } catch {
+        status.textContent = button.dataset.copyFailed ?? '';
+      }
+    });
+  }
+</script>
+
+<style>
+  .speaking-contact { margin-block: -8px 30px; }
+  .speaker-bio p + p { margin-top: 10px; }
+  .speaker-bio .inline-actions { margin-top: 12px; }
+  .speaker-bio button[hidden] { display: none; }
+  .speaking-topics { display: grid; gap: 10px 28px; }
+  .speaking-topics li { margin-top: 0; }
+  @media (min-width: 720px) {
+    .speaking-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

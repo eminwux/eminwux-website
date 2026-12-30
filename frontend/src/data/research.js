@@ -1,6 +1,9 @@
 // Publication metadata comes from the UOC records. Degree names come from the thesis PDFs.
+import { PROJECTS } from './site.js';
+
 const author = 'Emiliano Francisco Spinella';
 const university = 'Universitat Oberta de Catalunya (UOC)';
+const federid = PROJECTS.find(({ id }) => id === 'federid');
 
 export const research = [
   {
@@ -61,8 +64,8 @@ export const research = [
     },
     technologies: ['Kubernetes ServiceAccount', 'Kubernetes MutatingWebhookConfiguration', 'AWS', 'Azure', 'Google Cloud'],
     repositories: [
-      { title: 'federid/federid', url: 'https://github.com/federid/federid' },
-      { title: 'federid/helm-charts', url: 'https://github.com/federid/helm-charts' },
+      { title: 'federid/federid', url: federid.repo },
+      { title: 'federid/helm-charts', url: federid.helmCharts },
     ],
     relatedReferences: ['kubernetes'],
   },
