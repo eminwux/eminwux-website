@@ -134,6 +134,17 @@ export const references = [
     url: 'https://vermaden.wordpress.com/2025/06/02/valuable-news-2025-06-02/',
   },
   {
+    id: 'milanga-electronica', category: 'media', kind: 'article', language: 'es', date: '2025-06-05',
+    organization: 'La Milanga Electrónica',
+    title: 'Las 5 cosas de Junio',
+    author: 'Javierinsitu',
+    description: {
+      en: 'The independent technology blog recommends the eminwux YouTube channel for its engaging coverage of the history of Linux, Unix, BSD and GNU.',
+      es: 'El blog independiente de tecnología recomienda el canal de YouTube de eminwux por su forma entretenida de contar la historia de Linux, Unix, BSD y GNU.',
+    },
+    url: 'https://milangaelectronica.com.ar/posts/174-5-cosas-junio/',
+  },
+  {
     id: 'computer-weekly', category: 'media', featured: false, language: 'es', date: '2015-02-04',
     organization: 'Computer Weekly',
     title: '¿Hacia dónde van las tendencias de bases de datos en Argentina?',
@@ -303,6 +314,25 @@ export const references = [
       { label: 'English', language: 'en', url: 'https://tiinside.com.br/en/09/01/2014/the-challenge-of-the-internet-of-things/' },
       { label: 'Español', language: 'es', url: 'https://www.tiinside.com.br/es/09/01/2014/El-desaf%C3%ADo-del-Internet-de-las-cosas/' },
       { label: 'Português', language: 'pt', url: 'https://tiinside.com.br/09/01/2014/o-desafio-da-internet-das-coisas/' },
+    ],
+  },
+  {
+    id: 'nex-lpi', category: 'publications', kind: 'article', language: 'es', date: '2006',
+    organization: 'NEX IT Specialist',
+    issueNumber: '31',
+    pagination: '22–26',
+    title: 'Certificación LPI — Linux Professional Institute',
+    author: 'Emiliano Francisco Spinella',
+    description: {
+      en: 'A Spanish-language technical article on GNU/Linux professional certifications, Linux system administration and preparing for LPIC exams.',
+      es: 'Artículo técnico en español sobre certificaciones profesionales de GNU/Linux, administración de sistemas Linux y preparación para los exámenes LPIC.',
+    },
+    url: 'https://www.scribd.com/document/89615616/Certificacion-Lpi',
+    links: [
+      {
+        label: { en: 'Archived magazine issue', es: 'Número archivado de la revista' },
+        url: 'https://archive.org/details/nex-it-31/page/n21/mode/2up',
+      },
     ],
   },
   {

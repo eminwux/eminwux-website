@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { PROFILE, SOCIAL, SOCIAL_PROFILE_LABELS } from '../data/site.js';
 import { homepage } from '../data/editorial.js';
+import { researchBySlug } from '../data/research.js';
 import { personRef, websiteRef, breadcrumbJsonLd } from '../utils/structuredData.js';
 import { localizedPath } from '../i18n/routes.js';
 import CookieConsent from '../components/CookieConsent.astro';
@@ -65,6 +66,7 @@ const graph = [
     name: PROFILE.name,
     alternateName: PROFILE.handle,
     jobTitle: 'Computer Engineer',
+    award: researchBySlug.kwif.degree.award.en,
     url: site.href,
     description: homepage.en.intro,
     sameAs: (Object.keys(SOCIAL_PROFILE_LABELS) as Array<keyof typeof SOCIAL_PROFILE_LABELS>).map((key) => SOCIAL[key]),

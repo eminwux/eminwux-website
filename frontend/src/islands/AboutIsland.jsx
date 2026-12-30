@@ -25,8 +25,9 @@ const SectionTitle = ({ n, label, Icon }) => (
   </h2>
 );
 
-const ExperienceItem = ({ job, i }) => (
+const ExperienceItem = ({ job, i, lang }) => (
   <li
+    lang={typeof job.title === "string" ? "en" : undefined}
     data-testid={`about-job-${i}`}
     className="reveal"
     style={{
@@ -39,12 +40,12 @@ const ExperienceItem = ({ job, i }) => (
   >
     <span aria-hidden="true" style={{ position: "absolute", left: -7, top: 4, width: 12, height: 12, borderRadius: "50%", background: "var(--bg)", border: "2px solid var(--accent)", boxShadow: "0 0 10px var(--accent-glow)" }} />
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline", marginBottom: 4 }}>
-      <span style={{ color: "var(--fg)", fontWeight: 600, fontSize: 16, fontFamily: "'JetBrains Mono', monospace" }}>{job.title}</span>
+      <span style={{ color: "var(--fg)", fontWeight: 600, fontSize: 16, fontFamily: "'JetBrains Mono', monospace" }}>{typeof job.title === "string" ? job.title : job.title[lang]}</span>
       <span style={{ color: "var(--fg-mute)" }}>@</span>
       <span style={{ color: "var(--accent)", fontWeight: 600, fontSize: 14 }}>{job.company}</span>
     </div>
     <div style={{ display: "flex", flexWrap: "wrap", gap: 14, color: "var(--fg-mute)", fontSize: 12, marginBottom: 12, fontFamily: "'JetBrains Mono', monospace" }}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Calendar size={11} /> {job.period}</span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Calendar size={11} /> {typeof job.period === "string" ? job.period : job.period[lang]}</span>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><MapPin size={11} /> {job.location}</span>
     </div>
     {job.summary && (
@@ -142,8 +143,8 @@ const Body = () => {
 
         <section style={{ marginTop: 56 }}>
           <SectionTitle n="01" label={t('about.experience')} Icon={Briefcase} />
-          <ul lang="en" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {CV.experience.map((job, i) => <ExperienceItem key={`${job.company}-${i}`} job={job} i={i} />)}
+          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            {CV.experience.map((job, i) => <ExperienceItem key={`${job.company}-${i}`} job={job} i={i} lang={lang} />)}
           </ul>
         </section>
 
@@ -166,6 +167,11 @@ const Body = () => {
                     {work ? entry.period[lang] : entry.period}
                   </div>
                   {work?.degree.award && <p className="muted text-sm mt-2">{work.degree.award[lang]}</p>}
+                  {work?.thesisAward && (
+                    <p className="muted text-sm mt-2">
+                      {t('research.thesisAward')} · <span lang="es">{work.thesisAward.name}</span> ({work.thesisAward.explanation[lang]})
+                    </p>
+                  )}
                 </li>
               );
             })}

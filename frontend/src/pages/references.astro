@@ -5,7 +5,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import PageHeading from '../components/PageHeading.astro';
 import ReferenceList from '../components/ReferenceList.jsx';
 import { book, homepage } from '../data/editorial.js';
-import { references, referenceCategories } from '../data/references.js';
+import { references, referenceById, referenceCategories } from '../data/references.js';
 import { localizedPath, routeAlternates, routeLanguage } from '../i18n/routes.js';
 import { personRef, websiteRef } from '../utils/structuredData.js';
 
@@ -17,7 +17,30 @@ const description = lang === 'es'
   ? 'Investigación académica, material educativo que cita mi trabajo, entrevistas, contribuciones de código abierto y publicaciones técnicas.'
   : 'Academic research, course material that cites my work, interviews, open-source contributions and technical publications.';
 const breadcrumbs = [{ title, href: path }];
-const jsonLd = { '@type': 'CollectionPage', name: title, about: personRef, isPartOf: websiteRef };
+const citedArticles = [referenceById['nex-lpi'], referenceById['milanga-electronica']];
+const jsonLd = {
+  '@type': 'CollectionPage',
+  name: title,
+  about: personRef,
+  isPartOf: websiteRef,
+  citation: citedArticles.map((article) => ({
+    '@type': 'Article',
+    headline: article.title,
+    url: article.url,
+    inLanguage: article.language,
+    author: { '@type': 'Person', name: article.author },
+    publisher: { '@type': 'Organization', name: article.organization },
+    datePublished: article.date,
+    ...('issueNumber' in article && {
+      pagination: article.pagination,
+      isPartOf: {
+        '@type': 'PublicationIssue',
+        issueNumber: article.issueNumber,
+        isPartOf: { '@type': 'Periodical', name: article.organization },
+      },
+    }),
+  })),
+};
 ---
 <BaseLayout {title} {description} {lang} {alternates} {breadcrumbs} {jsonLd}>
   <NavIsland {lang} {path} {alternates} />
