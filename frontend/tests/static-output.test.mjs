@@ -224,4 +224,26 @@ for (const lang of ['en', 'es']) {
       assert.ok(page(`${prefix}${route}`).includes(`href="${path}"`));
     }
   });
+
+  test(`${lang}: UOC and Infobae publications link to the articles and their related sources`, () => {
+    const html = page(`${prefix}/references/`);
+    const publications = html.split('aria-labelledby="publications"')[1].split('</section>')[0];
+    const home = page(`${prefix}/`).split('id="publications"')[1].split('</section>')[0];
+    const uoc = referenceById['uoc-eson-article'];
+    const infobae = referenceById['infobae-cloud-computing'];
+    for (const reference of [uoc, infobae]) {
+      const marker = `id="${reference.id}"`;
+      assert.equal(publications.split(marker).length, 2);
+      const entry = publications.split(marker)[1].split('</h3>')[0];
+      assert.ok(entry.includes(`href="${reference.url}"`));
+      assert.ok(entry.includes('data-analytics="external_reference_click"'));
+      assert.ok(publications.includes(reference.description[lang]));
+      assert.ok(home.includes(`href="${reference.url}"`));
+    }
+    const [archive] = infobae.links;
+    const archiveLink = publications.split(`href="${archive.url}"`)[1].split('</a>')[0];
+    assert.ok(archiveLink.includes(archive.label[lang]));
+    assert.ok(archiveLink.includes('data-analytics="external_reference_click"'));
+    assert.ok(page(`${prefix}/research/eson/`).includes(`href="${uoc.url}"`));
+  });
 }

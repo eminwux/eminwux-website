@@ -24,18 +24,18 @@ export default function ReferenceList({ entries, lang, compact = false }) {
             <span>{reference.organization}</span>
             {reference.date && <time dateTime={reference.date}>{formatDate(reference.date, lang)}</time>}
           </div>
-          <h3>
-            {reference.links ? referenceTitle(reference, lang) : (
-              <ReferenceLink reference={reference} url={reference.url}>
-                <span lang={typeof reference.title === 'string' ? reference.language : undefined}>{referenceTitle(reference, lang)}</span>
-              </ReferenceLink>
-            )}
+          <h3 lang={typeof reference.title === 'string' ? reference.language : undefined}>
+            {reference.url ? (
+              <ReferenceLink reference={reference} url={reference.url}>{referenceTitle(reference, lang)}</ReferenceLink>
+            ) : referenceTitle(reference, lang)}
           </h3>
           <p>{reference.description[lang]}</p>
           {reference.links && (
-            <ul className="topic-tags mt-2" aria-label={lang === 'es' ? 'Ediciones de la guía' : 'Guide editions'}>
+            <ul className="topic-tags mt-2" aria-label={lang === 'es' ? 'Enlaces relacionados' : 'Related links'}>
               {reference.links.map(({ label, url }) => (
-                <li key={url} className="editorial-action"><ReferenceLink reference={reference} url={url}>{label}</ReferenceLink></li>
+                <li key={url} className="editorial-action">
+                  <ReferenceLink reference={reference} url={url}>{typeof label === 'string' ? label : label[lang]}</ReferenceLink>
+                </li>
               ))}
             </ul>
           )}

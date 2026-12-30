@@ -13,6 +13,7 @@ export const publicationKinds = {
   thesis: { en: 'Master’s thesis', es: 'Trabajo final de máster' },
   draft: { en: 'Expired Internet-Draft', es: 'Internet-Draft vencido' },
   book: { en: 'Book', es: 'Libro' },
+  article: { en: 'Article', es: 'Artículo' },
 };
 
 export const researchReferences = research.map((work) => ({
@@ -179,6 +180,32 @@ export const references = [
       es: 'Internet-Draft vencido de Emiliano Spinella que propone una arquitectura y un protocolo para el streaming de eventos por internet.',
     },
     url: 'https://datatracker.ietf.org/doc/draft-spinella-event-streaming-open-network/',
+  },
+  {
+    id: 'uoc-eson-article', category: 'publications', featured: false, language: 'es', date: '2022-04-07',
+    kind: 'article', organization: 'UOC · Mirada Oberta',
+    title: 'Un protocolo abierto para la mensajería de eventos por Internet',
+    description: {
+      en: 'Emiliano Spinella explains his ESON master’s thesis and its proposal for an open network for exchanging real-time event streams.',
+      es: 'Emiliano Spinella explica su trabajo final de máster sobre ESON y su propuesta de una red abierta para intercambiar flujos de eventos en tiempo real.',
+    },
+    url: 'https://www.uoc.edu/es/mirada-oberta/tecnologia/protocolo-abierto-mensajeria-eventos-internet',
+  },
+  {
+    id: 'infobae-cloud-computing', category: 'publications', featured: false, language: 'es', date: '2014-04-12',
+    kind: 'article', organization: 'Infobae Opinión',
+    title: 'El impacto de Cloud Computing en el negocio',
+    description: {
+      en: 'Emiliano Spinella discusses how on-demand cloud infrastructure changes IT spending and helps businesses reach new markets.',
+      es: 'Emiliano Spinella analiza cómo la infraestructura en la nube bajo demanda cambia el gasto en TI y ayuda a las empresas a llegar a nuevos mercados.',
+    },
+    url: 'https://opinion.infobae.com/emiliano-spinella/2014/04/12/el-impacto-de-cloud-computing-en-el-negocio/index.html',
+    links: [
+      {
+        label: { en: 'Author archive', es: 'Archivo del autor' },
+        url: 'https://opinion.infobae.com/emiliano-spinella/index.html',
+      },
+    ],
   },
   {
     id: 'redusers', category: 'publications', featured: false, language: 'es', date: '2007',
